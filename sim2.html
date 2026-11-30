@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Anthropocene Reviewed — Interactive Field Guide & Study Companion</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Playfair Display (Vintage Encyclopedia Serif) & Inter (Clean Modern Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,400;1,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Tailwind Configuration with Custom Palette -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              purple: '#40036b',
+              magenta: '#fc03d3',
+              black: '#000000',
+              parchment: '#faf8f5',
+              paper: '#f3efe8',
+              ink: '#0d0912'
+            }
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            'encyclopedia': '4px 4px 0px 0px #000000',
+            'encyclopedia-purple': '4px 4px 0px 0px #40036b',
+            'encyclopedia-magenta': '4px 4px 0px 0px #fc03d3',
+            'encyclopedia-sm': '2px 2px 0px 0px #000000',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar & Subtle Vintage Texture Rules */
+    :root {
+      --bg-primary: #faf8f5;
+      --bg-secondary: #ffffff;
+      --text-primary: #000000;
+      --border-color: #000000;
+    }
+
+    html.dark {
+      --bg-primary: #000000;
+      --bg-secondary: #0a0112;
+      --text-primary: #faf8f5;
+      --border-color: #fc03d3;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Subtle Encyclopedia Rule Lines */
+    .double-rule {
+      border-top: 3px solid currentColor;
+      border-bottom: 1px solid currentColor;
+      height: 7px;
+    }
+
+    /* Star Rating Interactive Transitions */
+    .star-btn {
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.15s ease;
+    }
+    .star-btn:hover {
+      transform: scale(1.2);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #40036b;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #fc03d3;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-brand-magenta selection:text-black min-h-screen flex flex-col">
+
+  <!-- Top Utility / Toast Notification Banner -->
+  <div id="toast-banner" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-brand-black dark:bg-brand-purple text-white border-2 border-brand-magenta px-5 py-3 rounded-lg shadow-encyclopedia-magenta flex items-center gap-3">
+      <span class="text-brand-magenta text-lg">★</span>
+      <p id="toast-message" class="text-sm font-medium">Action completed.</p>
+    </div>
+  </div>
+
+  <!-- Encyclopedia Top Masthead -->
+  <header class="border-b-2 border-black dark:border-brand-magenta bg-brand-parchment dark:bg-black sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Top Metadata Strip -->
+      <div class="flex flex-wrap items-center justify-between py-2 text-xs font-mono uppercase tracking-widest border-b border-black/15 dark:border-brand-magenta/30 text-brand-purple dark:text-brand-magenta">
+        <div class="flex items-center gap-3">
+          <span>VOL. I — HOLOCENE TO ANTHROPOCENE</span>
+          <span class="hidden sm:inline">•</span>
+          <span class="hidden sm:inline">EDITION 2026.11</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <span id="user-progress-badge" class="font-semibold">0 / 15 ESSAYS RATED</span>
+          <button id="theme-toggle-btn" aria-label="Toggle Dark Mode" class="px-2.5 py-1 rounded border border-black dark:border-brand-magenta bg-white dark:bg-brand-purple text-black dark:text-white hover:bg-brand-magenta hover:text-black dark:hover:bg-brand-magenta dark:hover:text-black transition-colors font-sans font-semibold text-xs flex items-center gap-1.5">
+            <span id="theme-icon">☾</span>
+            <span id="theme-label">Nocturne Mode</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Navigation & Title Bar -->
+      <div class="py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('catalog')">
+          <div class="w-10 h-10 rounded-lg bg-brand-purple border-2 border-black dark:border-brand-magenta flex items-center justify-center text-brand-magenta font-serif font-bold text-xl shadow-encyclopedia-sm">
+            ★
+          </div>
+          <div>
+            <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-tight leading-none text-black dark:text-white">
+              The Anthropocene Reviewed
+            </h1>
+            <p class="text-xs sm:text-sm text-brand-purple dark:text-brand-magenta font-medium mt-0.5">
+              Interactive Field Guide & Study Companion
+            </p>
+          </div>
+        </div>
+
+        <!-- View Switcher Tabs -->
+        <nav class="flex flex-wrap items-center gap-2" aria-label="Primary Navigation">
+          <button onclick="switchView('catalog')" data-nav="catalog" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold border-2 border-black dark:border-brand-magenta bg-brand-purple text-white shadow-encyclopedia-sm transition-all">
+            Index & Essays
+          </button>
+          <button onclick="switchView('themes')" data-nav="themes" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold border-2 border-black dark:border-brand-magenta bg-white dark:bg-black text-black dark:text-white hover:bg-brand-magenta/20 transition-all">
+            Thematic Map
+          </button>
+          <button onclick="switchView('quiz')" data-nav="quiz" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold border-2 border-black dark:border-brand-magenta bg-white dark:bg-black text-black dark:text-white hover:bg-brand-magenta/20 transition-all">
+            Study Trivia
+          </button>
+          <button onclick="openExportModal()" class="px-3.5 py-2 rounded-lg text-sm font-semibold border-2 border-black dark:border-brand-magenta bg-brand-magenta text-black hover:opacity-90 shadow-encyclopedia-sm transition-all flex items-center gap-1.5">
+            <span>Export Notes</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- ENCYCLOPEDIA HERO MASTHEAD (Visible on Catalog View) -->
+    <section id="hero-masthead" class="mb-10 bg-white dark:bg-[#0c0214] border-2 border-black dark:border-brand-magenta rounded-xl p-6 sm:p-8 shadow-encyclopedia dark:shadow-encyclopedia-magenta relative overflow-hidden">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-purple/10 dark:bg-brand-purple/50 border border-brand-purple dark:border-brand-magenta text-brand-purple dark:text-brand-magenta text-xs font-mono uppercase tracking-wider mb-3">
+            <span>Encyclopedia of the Human-Centered Planet</span>
+          </div>
+          <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-black dark:text-white leading-tight">
+            Essays on a <span class="underline decoration-brand-magenta decoration-4 underline-offset-4">Human-Centered</span> Planet, Rated on a Five-Star Scale.
+          </h2>
+          <p class="mt-4 text-base sm:text-lg text-neutral-700 dark:text-neutral-300 leading-relaxed">
+            Explore historical contexts, central theses, critical motifs, and John Green's official ratings across 15 landmark essays. Record your own five-star evaluations and study notes directly in your browser.
+          </p>
+        </div>
+
+        <!-- Quick Action Card: Spin the Anthropocene -->
+        <div class="shrink-0 bg-brand-purple text-white border-2 border-black dark:border-brand-magenta rounded-xl p-5 sm:w-72 shadow-encyclopedia-magenta flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between text-brand-magenta text-xs font-mono uppercase tracking-widest mb-2">
+              <span>Daily Reflection</span>
+              <span>★★★★★</span>
+            </div>
+            <h3 class="font-serif text-xl font-bold mb-1">Spin the Anthropocene</h3>
+            <p class="text-xs text-purple-200 mb-4 leading-relaxed">
+              Draw a random entry from the archive for close reading and personal rating.
+            </p>
+          </div>
+          <button onclick="spinRandomEssay()" class="w-full py-2.5 px-4 rounded-lg bg-brand-magenta text-black font-bold text-sm border-2 border-black hover:bg-white transition-colors flex items-center justify-center gap-2 shadow-encyclopedia-sm">
+            <span>Draw Random Entry</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="double-rule mt-6 text-black dark:text-brand-magenta opacity-40"></div>
+    </section>
+
+    <!-- VIEW 1: ESSAY INDEX & FILTERABLE CATALOG -->
+    <section id="view-catalog" class="space-y-6">
+      <!-- Filter & Search Control Bar -->
+      <div class="bg-white dark:bg-[#0c0214] border-2 border-black dark:border-brand-magenta rounded-xl p-4 sm:p-5 shadow-encyclopedia-sm flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2" id="category-filters">
+          <button onclick="setCategoryFilter('All')" data-cat="All" class="cat-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-black dark:border-brand-magenta bg-brand-black dark:bg-brand-magenta text-white dark:text-black transition-colors">
+            All Entries (15)
+          </button>
+          <button onclick="setCategoryFilter('Human Condition')" data-cat="Human Condition" class="cat-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-black/30 dark:border-brand-magenta/40 hover:border-black dark:hover:border-brand-magenta transition-colors">
+            Human Condition
+          </button>
+          <button onclick="setCategoryFilter('Nature')" data-cat="Nature" class="cat-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-black/30 dark:border-brand-magenta/40 hover:border-black dark:hover:border-brand-magenta transition-colors">
+            Nature
+          </button>
+          <button onclick="setCategoryFilter('Pop Culture')" data-cat="Pop Culture" class="cat-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-black/30 dark:border-brand-magenta/40 hover:border-black dark:hover:border-brand-magenta transition-colors">
+            Pop Culture
+          </button>
+          <button onclick="setCategoryFilter('History')" data-cat="History" class="cat-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-black/30 dark:border-brand-magenta/40 hover:border-black dark:hover:border-brand-magenta transition-colors">
+            History
+          </button>
+          <button onclick="setCategoryFilter('Science')" data-cat="Science" class="cat-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-black/30 dark:border-brand-magenta/40 hover:border-black dark:hover:border-brand-magenta transition-colors">
+            Science
+          </button>
+        </div>
+
+        <!-- Search & Sort Controls -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div class="relative">
+            <input type="text" id="search-input" oninput="renderCatalog()" placeholder="Search essays, themes, quotes..." class="w-full sm:w-64 pl-3.5 pr-8 py-2 rounded-lg border-2 border-black dark:border-brand-magenta bg-brand-parchment dark:bg-black text-sm focus:outline-none focus:ring-2 focus:ring-brand-magenta" />
+            <span class="absolute right-2.5 top-2.5 text-xs text-neutral-500">⌘K</span>
+          </div>
+          <select id="sort-select" onchange="renderCatalog()" aria-label="Sort essays" class="px-3 py-2 rounded-lg border-2 border-black dark:border-brand-magenta bg-brand-parchment dark:bg-black text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-magenta">
+            <option value="default">Encyclopedia Order</option>
+            <option value="rating-desc">John's Rating: High → Low</option>
+            <option value="rating-asc">John's Rating: Low → High</option>
+            <option value="alpha">Alphabetical (A–Z)</option>
+            <option value="user-rated">My Rated Essays First</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Results Count & Active Motif Indicator -->
+      <div id="filter-status-bar" class="flex items-center justify-between text-xs font-mono uppercase tracking-wider text-neutral-600 dark:text-neutral-400 px-1">
+        <span id="catalog-count-label">SHOWING 15 OF 15 ENTRIES</span>
+        <button id="clear-filters-btn" onclick="resetFilters()" class="hidden text-brand-purple dark:text-brand-magenta underline font-bold">
+          Reset All Filters
+        </button>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="essay-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- VIEW 2: THEMATIC EXPLORER & CONNECTIONS MAP -->
+    <section id="view-themes" class="hidden space-y-8">
+      <div class="bg-white dark:bg-[#0c0214] border-2 border-black dark:border-brand-magenta rounded-xl p-6 sm:p-8 shadow-encyclopedia">
+        <div class="max-w-3xl">
+          <span class="text-xs font-mono uppercase tracking-widest text-brand-purple dark:text-brand-magenta font-bold">Cross-Reference Index</span>
+          <h2 class="font-serif text-3xl font-bold mt-1 text-black dark:text-white">Thematic Architecture & Recurring Motifs</h2>
+          <p class="mt-2 text-sm sm:text-base text-neutral-700 dark:text-neutral-300">
+            Though structured as disparate reviews, <em>The Anthropocene Reviewed</em> weaves tight philosophical threads across seemingly unrelated subjects. Select a motif below to examine its cross-references and connected essays.
+          </p>
+        </div>
+
+        <!-- Motif Selector Cards -->
+        <div id="motif-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Active Motif Deep-Dive Panel -->
+      <div id="motif-detail-panel" class="bg-brand-purple text-white border-2 border-black dark:border-brand-magenta rounded-xl p-6 sm:p-8 shadow-encyclopedia-magenta">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- VIEW 3: STUDY QUIZ / TRIVIA MODE -->
+    <section id="view-quiz" class="hidden max-w-3xl mx-auto">
+      <div class="bg-white dark:bg-[#0c0214] border-2 border-black dark:border-brand-magenta rounded-xl p-6 sm:p-8 shadow-encyclopedia">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b-2 border-black/15 dark:border-brand-magenta/30">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-brand-purple dark:text-brand-magenta font-bold">Examination Module</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-black dark:text-white">Anthropocene Field Trivia</h2>
+          </div>
+          <div class="px-3.5 py-1.5 rounded-lg bg-brand-purple text-white font-mono text-sm font-bold border border-black dark:border-brand-magenta">
+            Score: <span id="quiz-score">0</span> / <span id="quiz-total">8</span>
+          </div>
+        </div>
+
+        <div id="quiz-container" class="mt-6">
+          <!-- Quiz Content Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t-2 border-black dark:border-brand-magenta bg-white dark:bg-black mt-16 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+      <div class="flex items-center gap-2">
+        <span class="font-serif font-bold text-black dark:text-white">The Anthropocene Reviewed</span>
+        <span class="text-neutral-400">|</span>
+        <span class="text-neutral-600 dark:text-neutral-400">Educational Study Companion</span>
+      </div>
+      <div class="font-mono text-xs text-brand-purple dark:text-brand-magenta">
+        "We all know how this ends. Still, we fall in love with the world."
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: INTERACTIVE ESSAY READER & STUDY CARD -->
+  <div id="essay-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/75 backdrop-blur-xs p-3 sm:p-6 flex items-start sm:items-center justify-center" role="dialog" aria-modal="true">
+    <div class="bg-brand-parchment dark:bg-[#0a0112] border-2 border-black dark:border-brand-magenta rounded-xl max-w-4xl w-full shadow-encyclopedia-magenta overflow-hidden my-auto">
+      
+      <!-- Modal Top Encyclopedia Header -->
+      <div class="bg-brand-purple text-white px-6 py-4 flex items-center justify-between border-b-2 border-black dark:border-brand-magenta">
+        <div class="flex items-center gap-3">
+          <span id="modal-entry-number" class="font-mono text-xs px-2 py-0.5 rounded bg-brand-magenta text-black font-bold">ENTRY #01</span>
+          <span id="modal-category-badge" class="font-mono text-xs uppercase tracking-wider text-purple-200">HUMAN CONDITION</span>
+        </div>
+        <button onclick="closeEssayModal()" aria-label="Close Study Card" class="w-8 h-8 rounded-lg bg-black/40 hover:bg-brand-magenta hover:text-black text-white flex items-center justify-center font-bold transition-colors">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div class="p-6 sm:p-8 max-h-[82vh] overflow-y-auto space-y-6">
+        
+        <!-- Title & Official Rating Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b-2 border-black/15 dark:border-brand-magenta/30">
+          <div>
+            <h2 id="modal-title" class="font-serif text-3xl sm:text-4xl font-extrabold text-black dark:text-white leading-tight">
+              Essay Title
+            </h2>
+            <div id="modal-motifs" class="flex flex-wrap gap-2 mt-3">
+              <!-- Motif tags injected here -->
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-black border-2 border-black dark:border-brand-magenta rounded-xl px-4 py-3 shrink-0 shadow-encyclopedia-sm">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400">John Green's Rating</div>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span id="modal-official-stars" class="text-brand-magenta text-xl tracking-tight">★★★★★</span>
+              <span id="modal-official-score" class="font-mono font-bold text-sm text-black dark:text-white">5 / 5</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two-Column Study Sections -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Historical & Scientific Context -->
+          <div class="bg-white dark:bg-black/60 border-2 border-black dark:border-brand-magenta/60 rounded-xl p-5">
+            <div class="flex items-center gap-2 text-brand-purple dark:text-brand-magenta font-mono text-xs font-bold uppercase tracking-wider mb-2">
+              <span>I. Encyclopedia Context & Facts</span>
+            </div>
+            <p id="modal-context" class="text-sm sm:text-base text-neutral-800 dark:text-neutral-200 leading-relaxed">
+              Context text...
+            </p>
+          </div>
+
+          <!-- Personal Connection & Central Thesis -->
+          <div class="bg-white dark:bg-black/60 border-2 border-black dark:border-brand-magenta/60 rounded-xl p-5">
+            <div class="flex items-center gap-2 text-brand-purple dark:text-brand-magenta font-mono text-xs font-bold uppercase tracking-wider mb-2">
+              <span>II. Personal Connection & Thesis</span>
+            </div>
+            <p id="modal-thesis" class="text-sm sm:text-base text-neutral-800 dark:text-neutral-200 leading-relaxed">
+              Thesis text...
+            </p>
+          </div>
+        </div>
+
+        <!-- Key Quote Callout -->
+        <blockquote class="bg-brand-purple/10 dark:bg-brand-purple/40 border-l-4 border-brand-magenta rounded-r-xl p-5">
+          <div class="text-xs font-mono uppercase tracking-widest text-brand-purple dark:text-brand-magenta font-bold mb-1.5">Notable Passage</div>
+          <p id="modal-quote" class="font-serif italic text-lg sm:text-xl text-black dark:text-white leading-relaxed">
+            "Quote goes here."
+          </p>
+        </blockquote>
+
+        <!-- Discussion Questions -->
+        <div class="bg-white dark:bg-black/60 border-2 border-black dark:border-brand-magenta/60 rounded-xl p-5">
+          <div class="text-xs font-mono uppercase tracking-wider text-brand-purple dark:text-brand-magenta font-bold mb-3">
+            III. Seminar & Book Club Discussion Prompts
+          </div>
+          <ul id="modal-questions" class="space-y-2.5 text-sm sm:text-base text-neutral-800 dark:text-neutral-200 list-disc pl-5">
+            <!-- Questions populated dynamically -->
+          </ul>
+        </div>
+
+        <!-- INTERACTIVE USER FIELD NOTES & 5-STAR RATING WIDGET -->
+        <div class="bg-brand-purple text-white border-2 border-black dark:border-brand-magenta rounded-xl p-5 sm:p-6 shadow-encyclopedia">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-widest text-brand-magenta font-bold">IV. Reader Field Log (Saved Locally)</span>
+              <h3 class="font-serif text-xl font-bold">Your Rating & Micro-Review</h3>
+            </div>
+            
+            <!-- Interactive 5-Star Selector -->
+            <div class="flex items-center gap-1.5 bg-black/40 px-3.5 py-2 rounded-lg border border-brand-magenta/50" id="user-star-widget">
+              <button type="button" onclick="setUserStarRating(1)" data-star="1" class="star-btn text-2xl text-neutral-400 focus:outline-none" aria-label="Rate 1 Star">★</button>
+              <button type="button" onclick="setUserStarRating(2)" data-star="2" class="star-btn text-2xl text-neutral-400 focus:outline-none" aria-label="Rate 2 Stars">★</button>
+              <button type="button" onclick="setUserStarRating(3)" data-star="3" class="star-btn text-2xl text-neutral-400 focus:outline-none" aria-label="Rate 3 Stars">★</button>
+              <button type="button" onclick="setUserStarRating(4)" data-star="4" class="star-btn text-2xl text-neutral-400 focus:outline-none" aria-label="Rate 4 Stars">★</button>
+              <button type="button" onclick="setUserStarRating(5)" data-star="5" class="star-btn text-2xl text-neutral-400 focus:outline-none" aria-label="Rate 5 Stars">★</button>
+              <span id="user-rating-text" class="ml-2 font-mono text-xs text-brand-magenta font-bold">Unrated</span>
+            </div>
+          </div>
+
+          <textarea id="user-note-input" rows="3" placeholder="Write your personal reflection, thesis note, or what star rating you'd give this slice of the Anthropocene..." class="w-full rounded-lg p-3.5 bg-white text-black placeholder-neutral-500 border-2 border-black text-sm focus:outline-none focus:ring-2 focus:ring-brand-magenta"></textarea>
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onclick="clearCurrentUserReview()" class="text-xs font-mono text-purple-200 hover:text-brand-magenta underline">
+              Clear My Entry
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="saveCurrentUserReview()" class="px-5 py-2 rounded-lg bg-brand-magenta text-black font-bold text-sm border-2 border-black hover:bg-white transition-colors shadow-encyclopedia-sm">
+                Save Field Note
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: EXPORT NOTES SUMMARY -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/75 backdrop-blur-xs p-4 flex items-center justify-center" role="dialog" aria-modal="true">
+    <div class="bg-brand-parchment dark:bg-[#0a0112] border-2 border-black dark:border-brand-magenta rounded-xl max-w-2xl w-full shadow-encyclopedia-magenta overflow-hidden">
+      <div class="bg-brand-purple text-white px-6 py-4 flex items-center justify-between border-b-2 border-black dark:border-brand-magenta">
+        <h3 class="font-serif text-xl font-bold">Export Anthropocene Study Notes</h3>
+        <button onclick="closeExportModal()" class="w-8 h-8 rounded-lg bg-black/40 hover:bg-brand-magenta hover:text-black text-white flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-sm text-neutral-700 dark:text-neutral-300">
+          Below is a compiled plain-text summary of your personal star ratings and micro-reviews. Copy it directly into your study guide, notebook, or GitHub repository.
+        </p>
+        <textarea id="export-textarea" readonly rows="10" class="w-full rounded-lg p-4 font-mono text-xs bg-white dark:bg-black text-black dark:text-brand-parchment border-2 border-black dark:border-brand-magenta focus:outline-none"></textarea>
+        <div class="flex items-center justify-end gap-3">
+          <button onclick="closeExportModal()" class="px-4 py-2 rounded-lg border-2 border-black dark:border-brand-magenta text-sm font-semibold">
+            Close
+          </button>
+          <button onclick="copyExportText()" class="px-5 py-2 rounded-lg bg-brand-magenta text-black font-bold text-sm border-2 border-black hover:opacity-90 shadow-encyclopedia-sm">
+            Copy Summary to Clipboard
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION DATA & LOGIC -->
+  <script>
+    /**
+     * Comprehensive Dataset of 15 Essays from John Green's "The Anthropocene Reviewed"
+     */
+    const ESSAYS_DATA = [
+      {
+        id: "youll-never-walk-alone",
+        number: "01",
+        title: "You'll Never Walk Alone",
+        category: "Pop Culture",
+        rating: 5,
+        ratingDisplay: "5 / 5",
+        motifs: ["Hope vs. Despair", "Community & Belonging"],
+        summary: "From a 1945 Rodgers & Hammerstein musical to the roaring terraces of Liverpool FC, a hymn of defiant solidarity in the face of certain loss.",
+        context: "Written by Richard Rodgers and Oscar Hammerstein II for the 1945 Broadway musical Carousel, the song was popularized in Britain in 1963 by Gerry and the Pacemakers. Soon after, fans of Liverpool Football Club adopted it as their pre-match anthem at Anfield, transforming a theatrical ballad into an enduring ritual of collective grief and resilience.",
+        thesis: "Hope is not a naive denial of tragedy; rather, walking through a storm together acknowledges that every human story ends in loss while refusing to surrender to isolation along the way.",
+        quote: "We all know how this ends. Still, we sing, and in the singing, we find each other.",
+        questions: [
+          "How does the meaning of 'You'll Never Walk Alone' shift when sung by 50,000 strangers versus heard in solitude?",
+          "Why does John Green argue that acknowledging inevitable loss makes hope stronger rather than weaker?"
+        ]
+      },
+      {
+        id: "halleys-comet",
+        number: "02",
+        title: "Halley's Comet",
+        category: "Science",
+        rating: 4.5,
+        ratingDisplay: "4.5 / 5",
+        motifs: ["Deep Time & Scale", "Human Attention"],
+        summary: "A periodic visitor orbiting the Sun every 75–79 years, measuring the fragile span of a single human lifetime against cosmic clockwork.",
+        context: "Edmond Halley applied Isaac Newton's laws of motion in 1705 to prove that comets sighted in 1531, 1607, and 1682 were the same celestial body returning every ~76 years. Mark Twain was famously born during its 1835 appearance and died upon its return in 1910. Its next perihelion occurs in July 2061.",
+        thesis: "Because Halley's Comet returns once—or at most twice—in a human lifespan, it serves as an astronomical yardstick that connects our fleeting personal memories across centuries of shared wonder.",
+        quote: "We are small and the universe is vast, yet we have figured out how to measure the orbit of an icy rock swinging through the dark.",
+        questions: [
+          "How does measuring time in 'Halley's Comet intervals' alter how you view historical eras?",
+          "What role does anticipation play in how humans value rare natural phenomena?"
+        ]
+      },
+      {
+        id: "canada-geese",
+        number: "03",
+        title: "Canada Geese",
+        category: "Nature",
+        rating: 3,
+        ratingDisplay: "3 / 5",
+        motifs: ["Human-Nature Coexistence", "Vulnerability"],
+        summary: "Once hunted nearly to extinction, these aggressive, fiercely loyal birds now dominate suburban retention ponds and corporate parks.",
+        context: "Giant Canada geese (Branta canadensis maxima) were believed extinct by the 1950s until a small wintering flock was rediscovered in Rochester, Minnesota in 1962. Successful conservation and the creation of manicured suburban lawns caused populations to rebound into the millions, creating year-round non-migratory flocks.",
+        thesis: "Our annoyance with Canada geese reveals a paradox of the Anthropocene: we crave wild nature in the abstract, yet resent wild creatures when they adapt too successfully to the landscapes we built.",
+        quote: "They are loyal to each other in ways that make human devotion look half-hearted, even as they hiss at us in parking lots.",
+        questions: [
+          "Why do humans often celebrate endangered species' recovery until those species thrive in human spaces?",
+          "How does Green balance humor and genuine admiration in his portrait of Canada geese?"
+        ]
+      },
+      {
+        id: "teddy-bears",
+        number: "04",
+        title: "Teddy Bears",
+        category: "History",
+        rating: 2.5,
+        ratingDisplay: "2.5 / 5",
+        motifs: ["Human-Nature Coexistence", "Vulnerability"],
+        summary: "Born from a 1902 presidential hunting trip in Mississippi, the stuffed bear embodies how humans domesticate and soften the wild world.",
+        context: "In November 1902, President Theodore Roosevelt refused to shoot an injured Louisiana black bear tied to a tree by hunting guides. Clifford Berryman's political cartoon immortalized the moment, inspiring Brooklyn candy shop owners Morris and Rose Michtom to create 'Teddy's Bear'—sparking a global toy phenomenon.",
+        thesis: "We turn apex predators into soft, comforting companions because we want to feel protected by nature without confronting its actual teeth, claws, or ecological fragility.",
+        quote: "We love nature best when we have sanded down its edges and stuffed it with polyester.",
+        questions: [
+          "What does the origin story of the teddy bear reveal about American masculinity and conservation in the early 20th century?",
+          "Why did Green give teddy bears a relatively modest 2.5-star rating?"
+        ]
+      },
+      {
+        id: "the-yips",
+        number: "05",
+        title: "The Yips",
+        category: "Human Condition",
+        rating: 1,
+        ratingDisplay: "1 / 5",
+        motifs: ["Vulnerability", "Human Attention"],
+        summary: "The sudden, inexplicable loss of fine motor skills in seasoned athletes—a haunting reminder that consciousness can sabotage the body.",
+        context: "Coined by Scottish-American golfer Tommy Armour to describe unexplained putting spasms, 'the yips' affects golfers, baseball pitchers (such as Rick Ankiel and Chuck Knoblauch), and musicians. Neurologists classify it on a spectrum between performance anxiety and focal dystonia, a neurological misfiring of over-practiced motor pathways.",
+        thesis: "Human self-awareness is both our superpower and our curse: thinking too closely about an automatic action fractures the seamless trust between mind and body.",
+        quote: "To be human is to have a brain capable of watching itself fail in real time.",
+        questions: [
+          "Have you ever experienced a moment where overthinking an automatic task made it suddenly impossible?",
+          "How does 'The Yips' reflect Green's broader reflections on anxiety and obsessive thought loops?"
+        ]
+      },
+      {
+        id: "scratch-n-sniff-stickers",
+        number: "06",
+        title: "Scratch 'n' Sniff Stickers",
+        category: "Pop Culture",
+        rating: 3,
+        ratingDisplay: "3 / 5",
+        motifs: ["Memory & Nostalgia", "Science & Wonder"],
+        summary: "Microencapsulated synthetic scents invented for carbonless copy paper that unexpectedly became vessels for childhood sensory memory.",
+        context: "Developed in the mid-1960s by 3M researchers using microencapsulation—trapping microscopic droplets of fragrant oil inside gelatin or plastic spheres that rupture when scratched—the technology migrated from business forms to novelty stickers in the late 1970s and 1980s.",
+        thesis: "Olfaction is our most direct neurological bridge to memory; even artificial grape or lawn-mower scents can transport us back to specific classrooms and lost versions of ourselves.",
+        quote: "Smell does not ask permission from the rational brain before opening the doors of memory.",
+        questions: [
+          "Why do synthetic scents often evoke nostalgia just as powerfully as natural ones?",
+          "How does 3M's accidental invention illustrate the unpredictable trajectory of industrial chemistry?"
+        ]
+      },
+      {
+        id: "diet-dr-pepper",
+        number: "07",
+        title: "Diet Dr Pepper",
+        category: "Pop Culture",
+        rating: 4,
+        ratingDisplay: "4 / 5",
+        motifs: ["Memory & Nostalgia", "Vulnerability"],
+        summary: "An unapologetically artificial 23-flavor soda that serves as a daily anchor of comfort, ritual, and sobriety.",
+        context: "Created in Waco, Texas by pharmacist Charles Alderton in 1885, Dr Pepper is the oldest major soft drink in America. Its sugar-free counterpart debuted in 1962 as 'Dietetic Dr Pepper' before adopting aspartame in the 1980s to mimic the full-sugar flavor profile.",
+        thesis: "In a chaotic world, small, repeatable sensory rituals—even deeply industrial ones—provide stability, comfort, and a tangible sense of home.",
+        quote: "It tastes like nothing found in nature, which is precisely why it tastes like human ingenuity and comfort.",
+        questions: [
+          "How does John Green elevate a mundane consumer product into a meaningful personal artifact?",
+          "What everyday rituals anchor your own sense of stability?"
+        ]
+      },
+      {
+        id: "lascaux-paintings",
+        number: "08",
+        title: "Lascaux Paintings",
+        category: "History",
+        rating: 5,
+        ratingDisplay: "5 / 5",
+        motifs: ["Legacy & Art", "Deep Time & Scale"],
+        summary: "17,000-year-old Paleolithic cave murals in southwestern France that prove human longing for beauty and storytelling is ancient.",
+        context: "Discovered in September 1940 by four teenagers following their dog Robot into a cavern near Montignac, France, the Lascaux cave complex contains over 600 parietal wall paintings of bulls, horses, and stags painted with mineral pigments. Closed to the public in 1963 because human breath and body heat damaged the art, visitors now tour exact replicas.",
+        thesis: "Art is not a luxury reserved for modern civilization; even when human survival was precarious, our ancestors crawled into dark caves with flickering lamps just to say, 'We were here, and look how magnificent the world is.'",
+        quote: "We have been painting the world onto walls for seventeen millennia because living through it once is never enough.",
+        questions: [
+          "What is the significance of the Lascaux caves having to be closed to protect them from the very humans who admire them?",
+          "How do ancient cave paintings collapse the emotional distance between Paleolithic humans and modern readers?"
+        ]
+      },
+      {
+        id: "kentucky-bluegrass",
+        number: "09",
+        title: "Kentucky Bluegrass",
+        category: "Nature",
+        rating: 2,
+        ratingDisplay: "2 / 5",
+        motifs: ["Human-Nature Coexistence", "Legacy & Art"],
+        summary: "Neither from Kentucky nor actually blue, the manicured suburban lawn is an ecological monoculture obsessed with control.",
+        context: "Poa pratensis is native to Europe and Northern Asia, arriving in North America with European colonists. Inspired by 18th-century aristocratic estates in England and France, the turfgrass lawn became an American suburban standard after World War II, now covering roughly 40 million acres in the U.S.",
+        thesis: "The American lawn is a monument to conformity and domination over nature—consuming vast water and chemical resources simply to signal status and order.",
+        quote: "A lawn is nature under house arrest.",
+        questions: [
+          "Why did manicured lawns become such a potent symbol of social respectability?",
+          "How does 'Kentucky Bluegrass' contrast with Green's view of wilder ecosystems?"
+        ]
+      },
+      {
+        id: "auld-lang-syne",
+        number: "10",
+        title: "Auld Lang Syne",
+        category: "History",
+        rating: 5,
+        ratingDisplay: "5 / 5",
+        motifs: ["Hope vs. Despair", "Community & Belonging"],
+        summary: "Robert Burns's 1788 Scots poem turned global New Year's anthem—a bittersweet toast to time's passage and enduring friendship.",
+        context: "Scottish poet Robert Burns transcribed and expanded an old folk ballad in 1788, sending it to the Scots Musical Museum. Canadian bandleader Guy Lombardo popularized it as a New Year's Eve midnight tradition in North America starting in 1929 via radio and television broadcasts from New York.",
+        thesis: "Though few English speakers understand the Scots lyrics, singing 'Auld Lang Syne' together at midnight creates a sacred pause to honor everyone who helped us survive another year.",
+        quote: "We sing it without knowing all the words because the melody itself carries the ache of time passing.",
+        questions: [
+          "Why does 'Auld Lang Syne' resonate globally even when singers don't translate every Scots phrase?",
+          "How does the song hold grief and celebration in equal measure?"
+        ]
+      },
+      {
+        id: "capacity-for-wonder",
+        number: "11",
+        title: "Capacity for Wonder",
+        category: "Human Condition",
+        rating: 5,
+        ratingDisplay: "5 / 5",
+        motifs: ["Human Attention", "Hope vs. Despair"],
+        summary: "The innate human ability to be astonished by ordinary existence—an antidote to cynicism and detachment.",
+        context: "Drawing on reflections from his time as a student chaplain at a children's hospital and encounters with art, nature, and philosophy, Green examines wonder not as childish naivety, but as a disciplined posture of attentiveness.",
+        thesis: "Cynicism feels safe because it protects us from disappointment, but wonder requires the courage to care deeply about a fragile, astonishing world.",
+        quote: "Wonder is not a childish thing we outgrow; it is the compass that keeps us oriented toward meaning.",
+        questions: [
+          "Why is cynicism often mistaken for intelligence in modern culture?",
+          "What practices help cultivate a 'capacity for wonder' in daily adult life?"
+        ]
+      },
+      {
+        id: "plague",
+        number: "12",
+        title: "Plague",
+        category: "History",
+        rating: 1,
+        ratingDisplay: "1 / 5",
+        motifs: ["Vulnerability", "Deep Time & Scale"],
+        summary: "From Justinian's Constantinople to the Black Death and modern pandemics, infectious disease exposes both human fragility and interdependence.",
+        context: "Caused by the bacterium Yersinia pestis and transmitted primarily via fleas on rodents, bubonic plague devastated Eurasia in the 6th century and killed an estimated 30–60% of Europe's population in the 14th century. Written amidst the COVID-19 era, the essay links historical contagion with contemporary isolation.",
+        thesis: "Plagues remind us that biological boundaries between people are porous; our survival depends entirely on collective care, scientific solidarity, and empathy for strangers.",
+        quote: "Disease reveals the truth we try to forget in healthy times: no one is safely separate from anyone else.",
+        questions: [
+          "How do historical accounts of plague mirror modern emotional and social responses to pandemics?",
+          "Why does Green link public health to moral interdependence?"
+        ]
+      },
+      {
+        id: "sunsets",
+        number: "13",
+        title: "Sunsets",
+        category: "Nature",
+        rating: 5,
+        ratingDisplay: "5 / 5",
+        motifs: ["Human Attention", "Deep Time & Scale"],
+        summary: "Rayleigh scattering turns Earth's atmosphere into a daily masterpiece—a reminder that beauty does not need to be rare to be sacred.",
+        context: "As the Sun dips toward the horizon, sunlight travels through a thicker layer of Earth's atmosphere. Shorter blue and violet wavelengths scatter away (Rayleigh scattering), allowing longer red, orange, and magenta wavelengths to illuminate clouds and dust particles.",
+        thesis: "Because sunsets happen every evening, we risk taking them for granted; paying attention to daily beauty is a radical act of gratitude.",
+        quote: "The sunset does not care whether anyone is watching, yet watching it makes us feel seen by the universe.",
+        questions: [
+          "Does knowing the physics of Rayleigh scattering diminish or enhance the poetic beauty of a sunset?",
+          "Why do humans across every culture gather to watch the sun go down?"
+        ]
+      },
+      {
+        id: "googling-strangers",
+        number: "14",
+        title: "Googling Strangers",
+        category: "Human Condition",
+        rating: 4,
+        ratingDisplay: "4 / 5",
+        motifs: ["Community & Belonging", "Human Attention"],
+        summary: "Searching the digital footprints of passersby reveals our quiet hunger to understand the inner lives of people we will never meet.",
+        context: "Emerging in the early 21st century alongside search engines and social media archives, looking up names glimpsed on receipts, plaques, or hospital wristbands became a distinctly Anthropocene habit of modern curiosity.",
+        thesis: "Behind every fleeting name is an entire universe of grief, love, and history; curiosity about strangers is an exercise in radical empathy.",
+        quote: "Every person you pass on the street is the protagonist of an epic you will never read.",
+        questions: [
+          "Where is the ethical line between compassionate curiosity and digital intrusion?",
+          "How does this essay connect to the concept of 'sonder'—the realization that every passerby has a vivid, complex life?"
+        ]
+      },
+      {
+        id: "sycamore-trees",
+        number: "15",
+        title: "Sycamore Trees",
+        category: "Nature",
+        rating: 5,
+        ratingDisplay: "5 / 5",
+        motifs: ["Legacy & Art", "Human-Nature Coexistence"],
+        summary: "Mottled bark shedding like camouflage maps, the American sycamore stands along riverbanks as a living witness to generations.",
+        context: "Platanus occidentalis is one of the largest deciduous trees native to eastern North America, thriving in floodplains and along streams. Its distinctive exfoliating bark peels away in irregular patches because the rigid outer bark cannot stretch as the massive trunk expands.",
+        thesis: "Like sycamores shedding rigid bark to make room for new growth, humans must let old certainties fall away to grow toward the light.",
+        quote: "To grow, the sycamore must let go of its own armor.",
+        questions: [
+          "How does the biological mechanism of shedding bark serve as a metaphor for personal growth?",
+          "What specific trees or landmarks anchor your memory of home?"
+        ]
+      }
+    ];
+
+    /**
+     * Recurring Motifs Dataset for Thematic Explorer
+     */
+    const MOTIFS_DATA = [
+      {
+        id: "Hope vs. Despair",
+        code: "MOTIF 01",
+        title: "Hope vs. Despair",
+        summary: "Hope in the Anthropocene is never naive optimism; it is the deliberate choice to love a broken, mortal world anyway.",
+        analysis: "Across essays like 'You'll Never Walk Alone', 'Auld Lang Syne', and 'Capacity for Wonder', Green argues that despair masquerades as sophistication, whereas hope demands vulnerability and courage."
+      },
+      {
+        id: "Human Attention",
+        code: "MOTIF 02",
+        title: "Human Attention",
+        summary: "What we choose to notice—from a sunset to a stranger's name—determines the texture and meaning of our lives.",
+        analysis: "Drawing on Simone Weil's idea that 'attention is the rarest and purest form of generosity,' these essays treat close observation as both an ethical duty and a source of joy."
+      },
+      {
+        id: "Vulnerability",
+        code: "MOTIF 03",
+        title: "Vulnerability & Mortality",
+        summary: "Whether facing infectious disease, anxiety, or the yips, human fragility binds us to one another.",
+        analysis: "Rather than hiding weakness, Green centers physical and psychological vulnerability as the core condition that makes empathy and mutual aid possible."
+      },
+      {
+        id: "Human-Nature Coexistence",
+        code: "MOTIF 04",
+        title: "Human-Nature Coexistence",
+        summary: "In an era defined by human impact, there is no longer a neat boundary between 'wilderness' and 'civilization.'",
+        analysis: "From suburban Canada geese and Kentucky bluegrass lawns to ancient sycamores, these entries interrogate how humans reshape ecosystems—and how nature pushes back."
+      },
+      {
+        id: "Deep Time & Scale",
+        code: "MOTIF 05",
+        title: "Deep Time & Cosmic Scale",
+        summary: "Measuring a 75-year human life against 17,000-year-old cave art and orbital comets.",
+        analysis: "Situating individual grief and joy inside geological and astronomical timelines brings humility without erasing the value of a single fleeting moment."
+      },
+      {
+        id: "Legacy & Art",
+        code: "MOTIF 06",
+        title: "Legacy, Memory & Art",
+        summary: "Stories, songs, and cave paintings allow human consciousness to reach across centuries.",
+        analysis: "Art is presented as humanity's primary tool for preserving love and warning future generations that we once lived and cared."
+      },
+      {
+        id: "Community & Belonging",
+        code: "MOTIF 07",
+        title: "Community & Belonging",
+        summary: "Collective rituals transform private sorrow into shared endurance.",
+        analysis: "Whether singing in a stadium or celebrating midnight on New Year's Eve, synchronized human rituals dissolve loneliness."
+      },
+      {
+        id: "Memory & Nostalgia",
+        code: "MOTIF 08",
+        title: "Sensory Memory & Nostalgia",
+        summary: "How humble artifacts—stickers, sodas, childhood toys—store entire chapters of personal history.",
+        analysis: "Everyday objects act as emotional time capsules, preserving versions of ourselves we can no longer inhabit directly."
+      }
+    ];
+
+    /**
+     * Trivia Quiz Questions
+     */
+    const QUIZ_QUESTIONS = [
+      {
+        question: "Which essay receives a 1-star rating from John Green for illustrating how self-consciousness can hijack automatic motor skills?",
+        options: ["Canada Geese", "The Yips", "Kentucky Bluegrass", "Teddy Bears"],
+        correctIndex: 1,
+        explanation: "'The Yips' receives 1 star—a haunting exploration of how overthinking fractures the seamless connection between mind and body."
+      },
+      {
+        question: "What industrial invention originally gave rise to the microencapsulation technology behind Scratch 'n' Sniff stickers?",
+        options: ["Carbonless copy paper at 3M", "NASA space food packaging", "Pharmaceutical time-release capsules", "Submarine air filters"],
+        correctIndex: 0,
+        explanation: "3M researchers developed microencapsulation in the 1960s for carbonless copy paper before adapting it for scented stickers."
+      },
+      {
+        question: "Why were the original Paleolithic cave paintings at Lascaux closed to the general public in 1963?",
+        options: ["A rockslide blocked the entrance", "Human breath, heat, and humidity were damaging the pigments", "Archaeologists needed 50 years to excavate the floor", "The French government converted it into a bunker"],
+        correctIndex: 1,
+        explanation: "Carbon dioxide, heat, and humidity from visitors caused fungal growth and calcite deposits that threatened the 17,000-year-old murals."
+      },
+      {
+        question: "Which U.S. President inspired the creation of the 'Teddy Bear' after refusing to shoot a tied-up bear in 1902?",
+        options: ["William Howard Taft", "Theodore Roosevelt", "Woodrow Wilson", "Abraham Lincoln"],
+        correctIndex: 1,
+        explanation: "Theodore Roosevelt's refusal during a 1902 Mississippi hunting trip was immortalized in a political cartoon and sparked the toy's creation."
+      },
+      {
+        question: "What rating does John Green give 'Kentucky Bluegrass', which he describes as 'nature under house arrest'?",
+        options: ["5 stars", "4 stars", "2 stars", "1 star"],
+        correctIndex: 2,
+        explanation: "John Green gives Kentucky Bluegrass 2 stars, critiquing the ecological monoculture and social conformity of manicured suburban lawns."
+      },
+      {
+        question: "Which atmospheric phenomenon explains why sunsets glow in brilliant shades of red, orange, and magenta?",
+        options: ["The Coriolis Effect", "Rayleigh Scattering", "Total Internal Reflection", "Thermal Inversion"],
+        correctIndex: 1,
+        explanation: "Rayleigh scattering disperses shorter blue wavelengths as sunlight travels through a thicker slice of atmosphere at dusk, leaving warm reds and oranges."
+      },
+      {
+        question: "Which 1945 Rodgers & Hammerstein song became the beloved pre-match anthem of Liverpool Football Club?",
+        options: ["Auld Lang Syne", "You'll Never Walk Alone", "Climb Ev'ry Mountain", "Some Enchanted Evening"],
+        correctIndex: 1,
+        explanation: "'You'll Never Walk Alone' moved from the musical Carousel to Gerry and the Pacemakers, and then onto the terraces of Anfield."
+      },
+      {
+        question: "Why does the American Sycamore tree (Platanus occidentalis) have distinctive mottled, peeling bark?",
+        options: ["Woodpeckers strip it for nesting", "Its rigid outer bark cannot stretch as the trunk grows", "It sheds bark to repel winter frost", "Fungal lichen dissolves the outer layer"],
+        correctIndex: 1,
+        explanation: "Because sycamore bark lacks elasticity, it exfoliates in irregular patches as the massive trunk expands—a metaphor Green links to personal growth."
+      }
+    ];
+
+    /**
+     * Application State
+     */
+    const STORAGE_KEY = 'anthropocene_field_guide_v1';
+    let userReviews = {}; // { [essayId]: { rating: number, note: string, updatedAt: string } }
+    let activeCategory = 'All';
+    let activeMotifFilter = null;
+    let currentModalEssayId = null;
+    let tempModalStarRating = 0;
+
+    // Quiz State
+    let currentQuizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    /**
+     * Initialization
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      loadUserReviews();
+      initTheme();
+      updateProgressBadge();
+      renderCatalog();
+      renderMotifsView();
+      renderQuizQuestion();
+
+      // Keyboard shortcut Cmd/Ctrl + K for Search
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          switchView('catalog');
+          document.getElementById('search-input').focus();
+        }
+        if (e.key === 'Escape') {
+          closeEssayModal();
+          closeExportModal();
+        }
+      });
+    });
+
+    /**
+     * LocalStorage Persistence
+     */
+    function loadUserReviews() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          userReviews = JSON.parse(raw);
+        }
+      } catch (err) {
+        console.error('Could not load saved reviews:', err);
+        userReviews = {};
+      }
+    }
+
+    function persistUserReviews() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userReviews));
+        updateProgressBadge();
+      } catch (err) {
+        showToast('Storage limit reached in browser.');
+      }
+    }
+
+    function updateProgressBadge() {
+      const ratedCount = Object.values(userReviews).filter(r => r && r.rating > 0).length;
+      document.getElementById('user-progress-badge').textContent = `${ratedCount} / ${ESSAYS_DATA.length} ESSAYS RATED`;
+    }
+
+    /**
+     * Theme Management (Parchment Light vs. Nocturne Black/Purple/Magenta)
+     */
+    function initTheme() {
+      const savedTheme = localStorage.getItem('anthropocene_theme');
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+        updateThemeButtonUI(true);
+      }
+    }
+
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('anthropocene_theme', isDark ? 'dark' : 'light');
+      updateThemeButtonUI(isDark);
+    });
+
+    function updateThemeButtonUI(isDark) {
+      document.getElementById('theme-icon').textContent = isDark ? '☀' : '☾';
+      document.getElementById('theme-label').textContent = isDark ? 'Parchment Mode' : 'Nocturne Mode';
+    }
+
+    /**
+     * Star Rendering Helper
+     */
+    function renderStarsString(rating) {
+      const fullStars = Math.floor(rating);
+      const hasHalf = rating % 1 !== 0;
+      let stars = '★'.repeat(fullStars);
+      if (hasHalf) stars += '½';
+      const emptyCount = 5 - Math.ceil(rating);
+      if (emptyCount > 0) stars += '☆'.repeat(emptyCount);
+      return stars;
+    }
+
+    /**
+     * Navigation View Switcher
+     */
+    function switchView(viewName) {
+      ['catalog', 'themes', 'quiz'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+      });
+
+      // Toggle hero masthead visibility
+      const hero = document.getElementById('hero-masthead');
+      if (hero) hero.classList.toggle('hidden', viewName !== 'catalog');
+
+      // Update active nav tab styling
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isTarget = btn.getAttribute('data-nav') === viewName;
+        if (isTarget) {
+          btn.classList.add('bg-brand-purple', 'text-white', 'shadow-encyclopedia-sm');
+          btn.classList.remove('bg-white', 'dark:bg-black', 'text-black', 'dark:text-white');
+        } else {
+          btn.classList.remove('bg-brand-purple', 'text-white', 'shadow-encyclopedia-sm');
+          btn.classList.add('bg-white', 'dark:bg-black', 'text-black', 'dark:text-white');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Catalog Filtering & Rendering
+     */
+    function setCategoryFilter(category) {
+      activeCategory = category;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const isSelected = btn.getAttribute('data-cat') === category;
+        if (isSelected) {
+          btn.className = 'cat-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-black dark:border-brand-magenta bg-brand-black dark:bg-brand-magenta text-white dark:text-black transition-colors';
+        } else {
+          btn.className = 'cat-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-black/30 dark:border-brand-magenta/40 hover:border-black dark:hover:border-brand-magenta transition-colors';
+        }
+      });
+      renderCatalog();
+    }
+
+    function filterByMotif(motifTitle) {
+      activeMotifFilter = motifTitle;
+      switchView('catalog');
+      renderCatalog();
+      showToast(`Filtered by motif: ${motifTitle}`);
+    }
+
+    function resetFilters() {
+      activeCategory = 'All';
+      activeMotifFilter = null;
+      document.getElementById('search-input').value = '';
+      document.getElementById('sort-select').value = 'default';
+      setCategoryFilter('All');
+    }
+
+    function renderCatalog() {
+      const searchQuery = document.getElementById('search-input').value.trim().toLowerCase();
+      const sortMode = document.getElementById('sort-select').value;
+
+      let filtered = ESSAYS_DATA.filter(essay => {
+        const matchesCat = activeCategory === 'All' || essay.category === activeCategory;
+        const matchesMotif = !activeMotifFilter || essay.motifs.includes(activeMotifFilter);
+        const matchesSearch = !searchQuery ||
+          essay.title.toLowerCase().includes(searchQuery) ||
+          essay.summary.toLowerCase().includes(searchQuery) ||
+          essay.category.toLowerCase().includes(searchQuery) ||
+          essay.motifs.some(m => m.toLowerCase().includes(searchQuery)) ||
+          essay.quote.toLowerCase().includes(searchQuery);
+
+        return matchesCat && matchesMotif && matchesSearch;
+      });
+
+      // Sorting
+      if (sortMode === 'rating-desc') {
+        filtered.sort((a, b) => b.rating - a.rating);
+      } else if (sortMode === 'rating-asc') {
+        filtered.sort((a, b) => a.rating - b.rating);
+      } else if (sortMode === 'alpha') {
+        filtered.sort((a, b) => a.title.localeCompare(b.title));
+      } else if (sortMode === 'user-rated') {
+        filtered.sort((a, b) => {
+          const aRated = userReviews[a.id]?.rating ? 1 : 0;
+          const bRated = userReviews[b.id]?.rating ? 1 : 0;
+          return bRated - aRated;
+        });
+      }
+
+      // Status Bar
+      const statusLabel = document.getElementById('catalog-count-label');
+      const clearBtn = document.getElementById('clear-filters-btn');
+      let labelText = `SHOWING ${filtered.length} OF ${ESSAYS_DATA.length} ENTRIES`;
+      if (activeMotifFilter) labelText += ` • MOTIF: ${activeMotifFilter.toUpperCase()}`;
+      statusLabel.textContent = labelText;
+
+      const hasActiveFilters = activeCategory !== 'All' || activeMotifFilter !== null || searchQuery !== '';
+      clearBtn.classList.toggle('hidden', !hasActiveFilters);
+
+      // Render Grid
+      const grid = document.getElementById('essay-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-[#0c0214] border-2 border-black dark:border-brand-magenta rounded-xl p-10 text-center">
+            <p class="font-serif text-xl font-bold mb-2">No matching entries in the archive.</p>
+            <p class="text-sm text-neutral-600 dark:text-neutral-400 mb-4">Try clearing your search terms or resetting category filters.</p>
+            <button onclick="resetFilters()" class="px-4 py-2 rounded-lg bg-brand-purple text-white font-semibold text-sm border border-black dark:border-brand-magenta">Reset Filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(essay => {
+        const userEntry = userReviews[essay.id];
+        const hasUserRating = userEntry && userEntry.rating > 0;
+
+        return `
+          <article onclick="openEssayModal('${essay.id}')" class="group cursor-pointer bg-white dark:bg-[#0c0214] border-2 border-black dark:border-brand-magenta rounded-xl p-5 shadow-encyclopedia hover:-translate-y-1 hover:shadow-encyclopedia-magenta transition-all duration-200 flex flex-col justify-between">
+            <div>
+              <!-- Card Top Metadata -->
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-brand-purple/10 dark:bg-brand-purple/60 text-brand-purple dark:text-brand-magenta border border-brand-purple/30 dark:border-brand-magenta/40">
+                  #${essay.number} • ${essay.category.toUpperCase()}
+                </span>
+                <span class="font-mono text-xs font-bold text-black dark:text-white flex items-center gap-1" title="John Green's Rating: ${essay.ratingDisplay}">
+                  <span class="text-brand-magenta text-sm">${renderStarsString(essay.rating)}</span>
+                  <span>${essay.ratingDisplay}</span>
+                </span>
+              </div>
+
+              <!-- Title -->
+              <h3 class="font-serif text-xl sm:text-2xl font-bold text-black dark:text-white group-hover:text-brand-purple dark:group-hover:text-brand-magenta transition-colors leading-snug">
+                ${essay.title}
+              </h3>
+
+              <!-- Summary -->
+              <p class="mt-2.5 text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed line-clamp-3">
+                ${essay.summary}
+              </p>
+            </div>
+
+            <!-- Card Footer: Motif Pills & User Rating Status -->
+            <div class="mt-5 pt-3.5 border-t border-black/10 dark:border-brand-magenta/20 flex items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                ${essay.motifs.map(m => `
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-brand-parchment dark:bg-black border border-black/20 dark:border-brand-magenta/40 text-neutral-700 dark:text-neutral-300">
+                    ${m}
+                  </span>
+                `).join('')}
+              </div>
+
+              ${hasUserRating ? `
+                <span class="shrink-0 text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-brand-magenta text-black border border-black" title="Your Rating">
+                  You: ${userEntry.rating}★
+                </span>
+              ` : `
+                <span class="shrink-0 text-xs font-semibold text-brand-purple dark:text-brand-magenta group-hover:translate-x-0.5 transition-transform">
+                  Study →
+                </span>
+              `}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Random Essay Generator ("Spin the Anthropocene")
+     */
+    function spinRandomEssay() {
+      const randomIndex = Math.floor(Math.random() * ESSAYS_DATA.length);
+      const chosen = ESSAYS_DATA[randomIndex];
+      openEssayModal(chosen.id);
+      showToast(`Drawn Entry #${chosen.number}: ${chosen.title}`);
+    }
+
+    /**
+     * Essay Study Modal Logic
+     */
+    function openEssayModal(essayId) {
+      const essay = ESSAYS_DATA.find(e => e.id === essayId);
+      if (!essay) return;
+
+      currentModalEssayId = essay.id;
+
+      document.getElementById('modal-entry-number').textContent = `ENTRY #${essay.number}`;
+      document.getElementById('modal-category-badge').textContent = essay.category.toUpperCase();
+      document.getElementById('modal-title').textContent = essay.title;
+      document.getElementById('modal-official-stars').textContent = renderStarsString(essay.rating);
+      document.getElementById('modal-official-score').textContent = essay.ratingDisplay;
+      document.getElementById('modal-context').textContent = essay.context;
+      document.getElementById('modal-thesis').textContent = essay.thesis;
+      document.getElementById('modal-quote').textContent = `"${essay.quote}"`;
+
+      // Motifs
+      document.getElementById('modal-motifs').innerHTML = essay.motifs.map(m => `
+        <button onclick="closeEssayModal(); filterByMotif('${m}')" class="text-xs font-mono px-2.5 py-1 rounded-md bg-brand-purple/10 dark:bg-brand-purple/60 text-brand-purple dark:text-brand-magenta border border-brand-purple/40 dark:border-brand-magenta/50 hover:bg-brand-magenta hover:text-black transition-colors">
+          # ${m}
+        </button>
+      `).join('');
+
+      // Discussion Questions
+      document.getElementById('modal-questions').innerHTML = essay.questions.map(q => `
+        <li>${q}</li>
+      `).join('');
+
+      // Load Existing User Rating & Note
+      const existing = userReviews[essay.id] || { rating: 0, note: '' };
+      tempModalStarRating = existing.rating || 0;
+      document.getElementById('user-note-input').value = existing.note || '';
+      updateStarWidgetUI(tempModalStarRating);
+
+      // Show Modal
+      const modal = document.getElementById('essay-modal');
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeEssayModal() {
+      document.getElementById('essay-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+      currentModalEssayId = null;
+    }
+
+    function setUserStarRating(stars) {
+      tempModalStarRating = stars;
+      updateStarWidgetUI(stars);
+    }
+
+    function updateStarWidgetUI(rating) {
+      const buttons = document.querySelectorAll('#user-star-widget .star-btn');
+      buttons.forEach(btn => {
+        const val = Number(btn.getAttribute('data-star'));
+        if (val <= rating) {
+          btn.classList.add('text-brand-magenta');
+          btn.classList.remove('text-neutral-400');
+        } else {
+          btn.classList.remove('text-brand-magenta');
+          btn.classList.add('text-neutral-400');
+        }
+      });
+      document.getElementById('user-rating-text').textContent = rating > 0 ? `${rating} / 5 Stars` : 'Unrated';
+    }
+
+    function saveCurrentUserReview() {
+      if (!currentModalEssayId) return;
+      const noteText = document.getElementById('user-note-input').value.trim();
+
+      if (tempModalStarRating === 0 && noteText === '') {
+        delete userReviews[currentModalEssayId];
+      } else {
+        userReviews[currentModalEssayId] = {
+          rating: tempModalStarRating,
+          note: noteText,
+          updatedAt: new Date().toLocaleDateString()
+        };
+      }
+
+      persistUserReviews();
+      renderCatalog();
+      showToast('Field note and rating saved to browser!');
+    }
+
+    function clearCurrentUserReview() {
+      if (!currentModalEssayId) return;
+      delete userReviews[currentModalEssayId];
+      tempModalStarRating = 0;
+      document.getElementById('user-note-input').value = '';
+      updateStarWidgetUI(0);
+      persistUserReviews();
+      renderCatalog();
+      showToast('Field note cleared.');
+    }
+
+    /**
+     * Thematic Explorer & Connections Map View
+     */
+    let selectedMotifId = MOTIFS_DATA[0].id;
+
+    function renderMotifsView() {
+      const grid = document.getElementById('motif-cards-grid');
+      grid.innerHTML = MOTIFS_DATA.map(motif => {
+        const isSelected = motif.id === selectedMotifId;
+        const count = ESSAYS_DATA.filter(e => e.motifs.includes(motif.id)).length;
+        return `
+          <button onclick="selectMotifDetail('${motif.id}')" class="text-left p-4 rounded-xl border-2 transition-all ${
+            isSelected
+              ? 'bg-brand-purple text-white border-black dark:border-brand-magenta shadow-encyclopedia-magenta'
+              : 'bg-brand-parchment dark:bg-black text-black dark:text-white border-black/40 dark:border-brand-magenta/40 hover:border-black dark:hover:border-brand-magenta'
+          }">
+            <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider mb-1 ${isSelected ? 'text-brand-magenta' : 'text-brand-purple dark:text-brand-magenta'}">
+              <span>${motif.code}</span>
+              <span>${count} Essays</span>
+            </div>
+            <h3 class="font-serif text-lg font-bold leading-snug">${motif.title}</h3>
+          </button>
+        `;
+      }).join('');
+
+      renderMotifDetailPanel();
+    }
+
+    function selectMotifDetail(motifId) {
+      selectedMotifId = motifId;
+      renderMotifsView();
+    }
+
+    function renderMotifDetailPanel() {
+      const motif = MOTIFS_DATA.find(m => m.id === selectedMotifId) || MOTIFS_DATA[0];
+      const connectedEssays = ESSAYS_DATA.filter(e => e.motifs.includes(motif.id));
+
+      const panel = document.getElementById('motif-detail-panel');
+      panel.innerHTML = `
+        <div class="flex flex-col lg:flex-row justify-between gap-6">
+          <div class="max-w-2xl">
+            <span class="text-xs font-mono uppercase tracking-widest text-brand-magenta font-bold">${motif.code} — THEMATIC SYNTHESIS</span>
+            <h3 class="font-serif text-2xl sm:text-3xl font-bold mt-1">${motif.title}</h3>
+            <p class="mt-3 text-base text-purple-100 font-medium">${motif.summary}</p>
+            <p class="mt-3 text-sm text-purple-200 leading-relaxed">${motif.analysis}</p>
+          </div>
+          <div class="shrink-0 flex items-start">
+            <button onclick="filterByMotif('${motif.id}')" class="px-4 py-2.5 rounded-lg bg-brand-magenta text-black font-bold text-sm border-2 border-black hover:bg-white transition-colors shadow-encyclopedia-sm">
+              Filter Index by This Motif →
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-6 border-t border-white/20">
+          <div class="text-xs font-mono uppercase tracking-wider text-brand-magenta mb-3">Connected Essays in Archive (${connectedEssays.length})</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${connectedEssays.map(e => `
+              <div onclick="openEssayModal('${e.id}')" class="cursor-pointer bg-black/40 hover:bg-black/70 border border-brand-magenta/50 rounded-lg p-3.5 transition-colors">
+                <div class="flex items-center justify-between text-xs font-mono text-brand-magenta mb-1">
+                  <span>#${e.number}</span>
+                  <span>${e.ratingDisplay} ★</span>
+                </div>
+                <div class="font-serif font-bold text-white">${e.title}</div>
+                <div class="text-xs text-purple-200 mt-1 line-clamp-2">${e.summary}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Interactive Study Trivia / Quiz Mode
+     */
+    function renderQuizQuestion() {
+      const container = document.getElementById('quiz-container');
+      document.getElementById('quiz-total').textContent = QUIZ_QUESTIONS.length;
+      document.getElementById('quiz-score').textContent = quizScore;
+
+      if (currentQuizIndex >= QUIZ_QUESTIONS.length) {
+        const percentage = Math.round((quizScore / QUIZ_QUESTIONS.length) * 100);
+        let verdict = "Promising Field Observer";
+        if (percentage === 100) verdict = "Supreme Archivist of the Anthropocene (5 / 5 Stars!)";
+        else if (percentage >= 75) verdict = "Distinguished Anthropocene Scholar";
+
+        container.innerHTML = `
+          <div class="text-center py-6 space-y-4">
+            <div class="inline-block px-3 py-1 rounded-full bg-brand-magenta text-black font-mono text-xs font-bold uppercase">
+              Examination Complete
+            </div>
+            <h3 class="font-serif text-3xl font-bold text-black dark:text-white">
+              You scored ${quizScore} out of ${QUIZ_QUESTIONS.length} (${percentage}%)
+            </h3>
+            <p class="font-serif italic text-lg text-brand-purple dark:text-brand-magenta">
+              ${verdict}
+            </p>
+            <div class="pt-4">
+              <button onclick="restartQuiz()" class="px-6 py-3 rounded-lg bg-brand-purple text-white font-bold text-sm border-2 border-black dark:border-brand-magenta hover:bg-brand-magenta hover:text-black transition-colors shadow-encyclopedia-sm">
+                Retake Field Examination
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const q = QUIZ_QUESTIONS[currentQuizIndex];
+      quizAnswered = false;
+
+      container.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex items-center justify-between text-xs font-mono text-neutral-500 dark:text-neutral-400">
+            <span>QUESTION ${currentQuizIndex + 1} OF ${QUIZ_QUESTIONS.length}</span>
+            <span>ANTHROPOCENE REVIEWED ARCHIVE</span>
+          </div>
+
+          <h3 class="font-serif text-xl sm:text-2xl font-bold text-black dark:text-white leading-snug">
+            ${q.question}
+          </h3>
+
+          <div class="space-y-2.5" id="quiz-options">
+            ${q.options.map((opt, idx) => `
+              <button onclick="handleQuizAnswer(${idx})" data-opt-idx="${idx}" class="quiz-opt-btn w-full text-left p-4 rounded-xl border-2 border-black dark:border-brand-magenta/60 bg-brand-parchment dark:bg-black hover:border-brand-magenta font-medium text-sm sm:text-base transition-all flex items-center gap-3">
+                <span class="w-7 h-7 rounded-md bg-brand-purple text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                  ${String.fromCharCode(65 + idx)}
+                </span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="quiz-feedback" class="hidden rounded-xl p-4 border-2"></div>
+
+          <div class="flex justify-end pt-2">
+            <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-5 py-2.5 rounded-lg bg-brand-magenta text-black font-bold text-sm border-2 border-black shadow-encyclopedia-sm">
+              Next Question →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleQuizAnswer(selectedIndex) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const q = QUIZ_QUESTIONS[currentQuizIndex];
+      const isCorrect = selectedIndex === q.correctIndex;
+      if (isCorrect) {
+        quizScore++;
+        document.getElementById('quiz-score').textContent = quizScore;
+      }
+
+      document.querySelectorAll('.quiz-opt-btn').forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.correctIndex) {
+          btn.classList.remove('bg-brand-parchment', 'dark:bg-black');
+          btn.classList.add('bg-brand-purple', 'text-white', 'border-brand-magenta');
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.classList.add('opacity-50', 'line-through');
+        } else {
+          btn.classList.add('opacity-60');
+        }
+      });
+
+      const feedback = document.getElementById('quiz-feedback');
+      feedback.classList.remove('hidden');
+      feedback.className = `rounded-xl p-4 border-2 text-sm leading-relaxed ${
+        isCorrect
+          ? 'bg-brand-purple/10 dark:bg-brand-purple/40 border-brand-purple dark:border-brand-magenta text-black dark:text-white'
+          : 'bg-brand-magenta/15 border-brand-magenta text-black dark:text-white'
+      }`;
+      feedback.innerHTML = `
+        <strong class="font-mono uppercase text-xs block mb-1 text-brand-purple dark:text-brand-magenta">
+          ${isCorrect ? '★ Correct Observation' : '✕ Field Note Correction'}
+        </strong>
+        ${q.explanation}
+      `;
+
+      document.getElementById('quiz-next-btn').classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      currentQuizIndex++;
+      renderQuizQuestion();
+    }
+
+    function restartQuiz() {
+      currentQuizIndex = 0;
+      quizScore = 0;
+      renderQuizQuestion();
+    }
+
+    /**
+     * Export / Copy Notes Feature
+     */
+    function openExportModal() {
+      const entries = Object.entries(userReviews);
+      let output = `THE ANTHROPOCENE REVIEWED — READER FIELD GUIDE NOTES\n`;
+      output += `Generated on ${new Date().toLocaleDateString()}\n`;
+      output += `====================================================\n\n`;
+
+      if (entries.length === 0) {
+        output += `No personal ratings or micro-reviews recorded yet.\nOpen any essay card to assign your 5-star rating and write study notes!`;
+      } else {
+        entries.forEach(([essayId, data]) => {
+          const essay = ESSAYS_DATA.find(e => e.id === essayId);
+          if (!essay) return;
+          output += `• ${essay.title.toUpperCase()} (${essay.category})\n`;
+          output += `  John Green's Rating: ${essay.ratingDisplay} ★ | Your Rating: ${data.rating > 0 ? data.rating + ' / 5 ★' : 'Unrated'}\n`;
+          if (data.note) {
+            output += `  Field Note: "${data.note}"\n`;
+          }
+          output += `\n`;
+        });
+      }
+
+      document.getElementById('export-textarea').value = output;
+      document.getElementById('export-modal').classList.remove('hidden');
+    }
+
+    function closeExportModal() {
+      document.getElementById('export-modal').classList.add('hidden');
+    }
+
+    function copyExportText() {
+      const textarea = document.getElementById('export-textarea');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Study notes copied to clipboard!');
+      } catch (err) {
+        showToast('Please select text and press Ctrl/Cmd + C.');
+      }
+    }
+
+    /**
+     * Toast Notification Helper
+     */
+    let toastTimeout;
+    function showToast(message) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-message').textContent = message;
+      banner.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('translate-y-24', 'opacity-0');
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
