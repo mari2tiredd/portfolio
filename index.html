@@ -94,44 +94,33 @@
                 title: 'Simulation 01',
                 category: 'Sims',
                 description: 'My first interactive computer science simulation exploring physics, motion, and algorithmic rules.',
-                url: 'sim1.html',
+                url: 'https://mari2tiredd.github.io/portfolio/sim1.html',
+                displayUrl: 'sim1.html',
                 year: '2026',
                 featured: true,
                 tags: ['HTML5', 'JavaScript', 'Physics']
             },
-            // --- Placeholder templates below so you can see how filtering looks across categories ---
             {
-                id: 'site-placeholder',
-                title: 'Future Web Project',
+                id: 'site-1',
+                title: 'The Anthropocene Reviewed',
                 category: 'Sites',
-                description: 'Upcoming responsive web application built with clean architecture and modern UI patterns.',
-                url: 'sim1.html',
-                year: 'Soon',
-                featured: false,
-                isPlaceholder: true,
-                tags: ['Web', 'UI/UX']
+                description: 'An interactive study guide designed to help you explore and learn the book Paper Towns with greater ease and clarity.',
+                url: 'https://mari2tiredd.github.io/portfolio/sim2.html',
+                displayUrl: 'sim2.html',
+                year: '2026',
+                featured: true,
+                tags: ['Study Guide', 'Paper Towns', 'Literature']
             },
             {
-                id: 'game-placeholder',
-                title: 'Future Arcade Game',
+                id: 'game-1',
+                title: 'Iron Ring: Overload',
                 category: 'Games',
-                description: 'Upcoming browser-based interactive game featuring custom canvas mechanics and collision logic.',
-                url: 'sim1.html',
-                year: 'Soon',
-                featured: false,
-                isPlaceholder: true,
-                tags: ['Canvas', 'Game Loop']
-            },
-            {
-                id: 'other-placeholder',
-                title: 'Algorithm Sandbox',
-                category: 'Other',
-                description: 'Experimental data structures, visualizers, and creative coding utilities.',
-                url: 'sim1.html',
-                year: 'Soon',
-                featured: false,
-                isPlaceholder: true,
-                tags: ['Algorithms', 'Experiments']
+                description: 'A high-intensity space shooter where firing builds weapon heat that you must strategically vent. Battle through increasingly difficult waves of enemies and defeat the final boss at Wave 10 before the timer runs out.',
+                url: 'https://mari2tiredd.github.io/portfolio/game1.html',
+                displayUrl: 'game1.html',
+                year: '2026',
+                featured: true,
+                tags: ['Space Shooter', 'Heat Venting', 'Boss Fight']
             }
         ];
 
@@ -325,7 +314,7 @@
 
                                 <!-- Card Footer -->
                                 <div class="pt-4 border-t border-ink/10 flex items-center justify-between text-xs font-mono text-ink/60">
-                                    <span>${project.url}</span>
+                                    <span>${project.displayUrl || project.url}</span>
                                     <span class="text-accent font-semibold group-hover:underline">Launch &rarr;</span>
                                 </div>
                             </a>
@@ -520,7 +509,7 @@
                                                 ${project.category}
                                             </span>
                                             <span class="text-ink/30">&bull;</span>
-                                            <span class="text-xs font-mono text-ink/50">${project.url}</span>
+                                            <span class="text-xs font-mono text-ink/50">${project.displayUrl || project.url}</span>
                                         </div>
                                         <h3 class="text-xl sm:text-2xl font-bold text-ink group-hover:text-accent transition-colors">
                                             ${project.title}
