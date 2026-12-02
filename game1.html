@@ -30,6 +30,14 @@
             background: #000000;
         }
 
+        #game-container.theater-fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 9999 !important;
+        }
+
         canvas {
             display: block;
             width: 100%;
@@ -372,6 +380,28 @@
         .hud-settings-btn:hover {
             border-color: #00f0ff;
             background: rgba(64, 3, 107, 0.95);
+        }
+
+        /* Tactical Mini-Map Radar */
+        #minimap-container {
+            position: absolute;
+            bottom: 18px;
+            right: 24px;
+            width: 156px;
+            height: 114px;
+            background: rgba(10, 2, 18, 0.85);
+            border: 1.5px solid rgba(252, 3, 211, 0.48);
+            border-radius: 6px;
+            box-shadow: 0 0 20px rgba(64, 3, 107, 0.55);
+            pointer-events: none;
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        #minimap-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
         }
 
         /* Settings Modal Panel */
@@ -762,6 +792,9 @@
             #touch-controls {
                 display: flex;
             }
+            #minimap-container {
+                display: none;
+            }
             #start-overlay {
                 flex-direction: column;
                 align-items: stretch;
@@ -829,13 +862,19 @@
         <div class="hud-panel" style="text-align: right;">
             <div class="hud-label">SCRAP SCORE</div>
             <div class="hud-value" id="score-text" style="color:#fc03d3;">00000</div>
-            <div class="hud-label" style="margin-top: 10px;">COMBO // ZOOM <span id="zoom-text" style="color:#b784db;">100%</span></div>
-            <div class="hud-value" id="combo-text" style="font-size: 18px; color:#00f0ff;">x1.0</div>
-            <div style="display:flex; gap:6px; justify-content:flex-end;">
+            <div class="value" id="combo-text" style="font-size: 18px; color:#00f0ff;">x1.0</div>
+            <div style="display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap;">
+                <button type="button" class="hud-settings-btn" id="hud-fullscreen-btn">FULLSCREEN [F]</button>
+                <button type="button" class="hud-settings-btn" id="hud-lobby-btn">LOBBY [L]</button>
                 <button type="button" class="hud-settings-btn" id="hud-controls-btn">CONTROLS [H]</button>
                 <button type="button" class="hud-settings-btn" id="hud-settings-btn">SETTINGS [ESC]</button>
             </div>
         </div>
+    </div>
+
+    <!-- Tactical Mini-Map Radar -->
+    <div id="minimap-container" class="hidden">
+        <canvas id="minimap-canvas" width="156" height="114"></canvas>
     </div>
 
     <!-- Wave 10 Boss Health Bar -->
@@ -853,6 +892,7 @@
             <button type="button" class="btn-primary" id="start-btn">IGNITE REACTOR</button>
             <button type="button" class="btn-secondary" id="open-settings-btn">SETTINGS</button>
             <button type="button" class="btn-secondary" id="open-controls-btn" style="border-color: #00f0ff; color: #00f0ff;">CONTROLS</button>
+            <button type="button" class="btn-secondary" id="start-fullscreen-btn" style="border-color: #b784db; color: #e9d5ff;">FULLSCREEN [F]</button>
             <div class="control-card" style="margin-top: 4px;">
                 <div class="key-badge">VISUAL TARGETING</div>
                 <div class="control-desc">
@@ -895,10 +935,10 @@
             <div class="settings-grid">
                 <div class="setting-card full-span">
                     <div class="setting-label">
-                        <span>MASTER AUDIO VOLUME</span>
-                        <span id="setting-volume-val" style="color:#fc03d3;">75%</span>
+                        <span>SYNTH MUSIC VOLUME</span>
+                        <span id="setting-music-val" style="color:#00f0ff;">48%</span>
                     </div>
-                    <input type="range" id="setting-volume" class="setting-slider" min="0" max="100" value="75">
+                    <input type="range" id="setting-music" class="setting-slider" min="0" max="100" value="48">
                 </div>
 
                 <div class="setting-card">
@@ -941,7 +981,10 @@
                     <button type="button" class="toggle-btn" id="toggle-popups">ENABLED</button>
                 </div>
             </div>
-            <button type="button" class="btn-primary" id="close-settings-btn" style="width: 100%;">SAVE & RETURN</button>
+            <div style="display:flex; gap:12px;">
+                <button type="button" class="btn-secondary" id="settings-lobby-btn" style="flex:1;">BACK TO LOBBY [L]</button>
+                <button type="button" class="btn-primary" id="close-settings-btn" style="flex:1.4;">SAVE & RETURN</button>
+            </div>
         </div>
     </div>
 
@@ -1006,11 +1049,11 @@
 
                 <div class="setting-card">
                     <div class="setting-label" style="color:#cbd5e1;">
-                        <span>PAUSE & SETTINGS</span>
-                        <span class="key-badge" style="margin:0;">ESC / H</span>
+                        <span>PAUSE, FULLSCREEN & LOBBY</span>
+                        <span class="key-badge" style="margin:0;">ESC / F / H / L</span>
                     </div>
                     <div class="control-desc">
-                        Press <strong>ESC</strong> anytime to pause and adjust audio volume, accent themes, or colorblind palettes, or press <strong>H</strong> to open this Controls manual.
+                        Press <strong>F</strong> to toggle <strong>Fullscreen</strong>, <strong>ESC</strong> for Settings, <strong>H</strong> for this Controls manual, or <strong>L</strong> anytime to return to the main <strong>Lobby</strong>.
                     </div>
                 </div>
             </div>
@@ -1047,7 +1090,10 @@
                 <div class="hud-value" id="final-kills" style="color:#00f0ff;">0</div>
             </div>
         </div>
-        <button type="button" class="btn-primary" id="restart-btn">REIGNITE CORE</button>
+        <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
+            <button type="button" class="btn-secondary" id="end-lobby-btn">BACK TO LOBBY [L]</button>
+            <button type="button" class="btn-primary" id="restart-btn">REIGNITE CORE</button>
+        </div>
     </div>
 
     <!-- Mobile Touch Controls -->
@@ -1092,6 +1138,7 @@ const CONFIG = {
     OVERLOAD_RADIUS: 270,
     OVERLOAD_KNOCKBACK: 1150,
     OVERLOAD_DAMAGE: 85,
+    MAX_HEAT_HP_DRAIN_RATE: 0.01, // 1% Max HP lost per second at 100% Heat
 
     // Arena Dimensions & Camera Zoom
     ARENA_HALF_W: 920,
@@ -1306,6 +1353,7 @@ const COLORBLIND_PROFILES = {
 
 const userSettings = {
     volume: 0.75,
+    musicVolume: 0.48,
     theme: 'neon_magenta',
     colorblind: 'none',
     screenShake: true,
@@ -1314,55 +1362,38 @@ const userSettings = {
     showPopups: true
 };
 
-const COLORS = {
-    deepViolet: '#40036b',
-    neonMagenta: '#fc03d3',
-    voidBlack: '#000000',
-    foundryFloor: '#090310',
-    foundryGrid: '#1a092b',
-    slagOrange: '#ff4500',
-    slagGold: '#ffae00',
-    arcCyan: '#00f0ff',
-    dangerRed: '#ff2a55',
-    hullLight: '#f3e8ff'
-};
-
-function applyVisualSettings() {
+function getPalette() {
     const theme = ACCENT_THEMES[userSettings.theme] || ACCENT_THEMES.neon_magenta;
     const cb = COLORBLIND_PROFILES[userSettings.colorblind] || COLORBLIND_PROFILES.none;
-
-    COLORS.neonMagenta = theme.primary;
-    COLORS.deepViolet = theme.deep;
-    COLORS.arcCyan = cb.hazardBeam;
-    COLORS.slagOrange = cb.hazardSlag;
-    COLORS.dangerRed = cb.enemyShot;
-
-    if (hudScoreText) hudScoreText.style.color = COLORS.neonMagenta;
-    if (hudComboText) hudComboText.style.color = COLORS.arcCyan;
-    if (hudArmorBar) {
-        hudArmorBar.style.background = 'linear-gradient(90deg, #059669, #10b981, #34d399)';
-        hudArmorBar.style.boxShadow = '0 0 12px rgba(16, 185, 129, 0.85)';
-    }
-    if (hudHeatBar) {
-        hudHeatBar.style.background = 'linear-gradient(90deg, #38bdf8, #f59e0b, #ef4444)';
-        hudHeatBar.style.boxShadow = '0 0 12px rgba(245, 158, 11, 0.8)';
-    }
-
-    // Recolor active enemies immediately if changed mid-run
-    for (const e of state.enemies) {
-        e.color = cb[e.type] || cb.scrapper;
-    }
+    return {
+        black: '#000000',
+        deepPurple: theme.deep,
+        neonMagenta: theme.primary,
+        cyan: theme.secondary,
+        scrapper: cb.scrapper,
+        crusher: cb.crusher,
+        skitter: cb.skitter,
+        slagOrange: cb.hazardSlag,
+        slagGold: '#ffae00',
+        hazardBeam: cb.hazardBeam,
+        enemyShot: cb.enemyShot
+    };
 }
 
 /**
  * ============================================================================
- *  WEB AUDIO SYNTHESIZER (Zero External Sound URLs)
+ *  WEB AUDIO SYNTHESIZER & DYNAMIC LOBBY / IN-GAME SOUNDTRACK
  * ============================================================================
  */
 class SoundEngine {
     constructor() {
         this.ctx = null;
-        this.enabled = true;
+        this.musicTimer = null;
+        this.musicStep = 0;
+        this.musicMode = 'lobby';
+        this.masterMusicGain = null;
+        this.delayNode = null;
+        this.noiseBuffer = null;
     }
 
     init() {
@@ -1370,24 +1401,325 @@ class SoundEngine {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (AudioCtx) {
                 this.ctx = new AudioCtx();
+                this.setupAudioBuses();
             }
         }
         if (this.ctx && this.ctx.state === 'suspended') {
-            this.ctx.resume();
+            this.ctx.resume().catch(() => {});
+        }
+        this.startMusic();
+    }
+
+    setupAudioBuses() {
+        if (!this.ctx) return;
+
+        // Master music bus with gentle compressor to prevent clipping
+        const compressor = this.ctx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-16, this.ctx.currentTime);
+        compressor.knee.setValueAtTime(18, this.ctx.currentTime);
+        compressor.ratio.setValueAtTime(4, this.ctx.currentTime);
+        compressor.attack.setValueAtTime(0.005, this.ctx.currentTime);
+        compressor.release.setValueAtTime(0.18, this.ctx.currentTime);
+        compressor.connect(this.ctx.destination);
+
+        this.masterMusicGain = this.ctx.createGain();
+        this.masterMusicGain.gain.setValueAtTime(0.85, this.ctx.currentTime);
+        this.masterMusicGain.connect(compressor);
+
+        // Stereo-feel atmospheric synth delay bus
+        this.delayNode = this.ctx.createDelay(1.0);
+        this.delayNode.delayTime.setValueAtTime(0.28, this.ctx.currentTime);
+
+        const delayFeedback = this.ctx.createGain();
+        delayFeedback.gain.setValueAtTime(0.32, this.ctx.currentTime);
+
+        const delayFilter = this.ctx.createBiquadFilter();
+        delayFilter.type = 'lowpass';
+        delayFilter.frequency.setValueAtTime(1600, this.ctx.currentTime);
+
+        this.delayNode.connect(delayFilter);
+        delayFilter.connect(delayFeedback);
+        delayFeedback.connect(this.delayNode);
+        delayFilter.connect(this.masterMusicGain);
+
+        // White noise buffer for crisp snare & hi-hat percussion
+        const bufferSize = this.ctx.sampleRate * 1.0;
+        this.noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = this.noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
         }
     }
 
-    playTone(freq, endFreq, duration, type = 'sawtooth', gainVal = 0.14) {
-        if (!this.enabled || !this.ctx || userSettings.volume <= 0.001) return;
+    setMusicMode(mode) {
+        if (this.musicMode !== mode) {
+            this.musicMode = mode;
+            this.musicStep = 0;
+            if (this.musicTimer) {
+                clearInterval(this.musicTimer);
+                this.musicTimer = null;
+            }
+            if (this.ctx) {
+                this.startMusic();
+            }
+        }
+    }
+
+    startMusic() {
+        if (this.musicTimer || !this.ctx) return;
+
+        // D Minor Synthwave Progression: Dm -> Bb -> C -> Am (32-step 2-bar cycle)
+        const lobbyChords = [
+            [146.83, 174.61, 220.00, 293.66], // Dm
+            [116.54, 174.61, 233.08, 293.66], // Bb
+            [130.81, 196.00, 261.63, 329.63], // C
+            [110.00, 164.81, 220.00, 261.63]  // Am
+        ];
+        const lobbyBass = [73.42, 58.27, 65.41, 55.00];
+        const lobbyArp = [
+            293.66, 349.23, 440.00, 523.25, 440.00, 349.23, 329.63, 293.66,
+            293.66, 349.23, 466.16, 587.33, 466.16, 349.23, 329.63, 293.66,
+            329.63, 392.00, 523.25, 659.25, 523.25, 392.00, 349.23, 329.63,
+            261.63, 329.63, 440.00, 523.25, 440.00, 329.63, 293.66, 220.00
+        ];
+
+        // High-energy 136 BPM Outrun / Dark Electro Combat Loop (32 steps)
+        const gameBass = [
+            73.42, 73.42, 146.83, 73.42, 73.42, 146.83, 73.42, 130.81,
+            58.27, 58.27, 116.54, 58.27, 58.27, 116.54, 58.27, 110.00,
+            65.41, 65.41, 130.81, 65.41, 65.41, 130.81, 65.41, 116.54,
+            55.00, 55.00, 110.00, 55.00, 65.41, 65.41, 82.41, 98.00
+        ];
+        const gameLead = [
+            587.33, 0, 587.33, 659.25, 698.46, 0, 659.25, 587.33,
+            523.25, 0, 587.33, 523.25, 440.00, 0, 0, 0,
+            523.25, 0, 523.25, 587.33, 659.25, 0, 587.33, 523.25,
+            493.88, 0, 523.25, 587.33, 659.25, 0, 880.00, 0
+        ];
+        const gameChords = [
+            [146.83, 220.00, 293.66],
+            [116.54, 174.61, 233.08],
+            [130.81, 196.00, 261.63],
+            [110.00, 164.81, 220.00]
+        ];
+
+        const intervalMs = this.musicMode === 'lobby' ? 190 : 125;
+
+        this.musicTimer = setInterval(() => {
+            if (!this.ctx || this.ctx.state !== 'running' || userSettings.musicVolume <= 0.001) return;
+            const s = this.musicStep % 32;
+            const bar = Math.floor(s / 8);
+
+            if (this.musicMode === 'lobby') {
+                // Warm stereo-detuned pad chord on bar changes
+                if (s % 8 === 0) {
+                    const chord = lobbyChords[bar];
+                    chord.forEach((freq) => {
+                        this.playDetunedVoice(freq, 'sawtooth', 1.45, 0.075, 680, true);
+                    });
+                    this.playSubBass(lobbyBass[bar], 1.4, 0.24);
+                }
+
+                // Lush delayed synthwave arpeggio
+                const arpFreq = lobbyArp[s];
+                if (arpFreq > 0) {
+                    this.playDetunedVoice(arpFreq, 'triangle', 0.28, 0.10, 1900, true);
+                }
+
+                // Soft pulse kick & closed hat
+                if (s % 4 === 0) {
+                    this.playDrumKick(0.32);
+                } else if (s % 2 === 1) {
+                    this.playNoiseHat(0.045, 0.045);
+                }
+            } else {
+                const intense = (typeof state !== 'undefined' && state.running && (state.bossActive || state.timeLeft < 25));
+
+                // Driving octave rolling synth bass
+                const bFreq = gameBass[s];
+                this.playDetunedVoice(bFreq, 'sawtooth', 0.14, 0.16, intense ? 850 : 560, false);
+                if (s % 2 === 0) {
+                    this.playSubBass(bFreq * 0.5, 0.18, 0.24);
+                }
+
+                // Power chord stabs on bar starts
+                if (s % 8 === 0) {
+                    const chord = gameChords[bar];
+                    chord.forEach((freq) => {
+                        this.playDetunedVoice(freq, 'sawtooth', 0.85, 0.065, intense ? 1400 : 950, true);
+                    });
+                }
+
+                // Soaring synthwave melody lead with stereo echo
+                const lFreq = gameLead[s];
+                if (lFreq > 0) {
+                    this.playDetunedVoice(lFreq, intense ? 'sawtooth' : 'square', 0.24, 0.11, intense ? 2800 : 2100, true);
+                }
+
+                // Four-on-the-floor kick, gated noise snare, and offbeat hi-hats
+                if (s % 4 === 0) {
+                    this.playDrumKick(0.46);
+                }
+                if (s % 8 === 4) {
+                    this.playNoiseSnare(0.34);
+                }
+                if (s % 2 === 1) {
+                    this.playNoiseHat(0.055, 0.08);
+                }
+            }
+
+            this.musicStep++;
+        }, intervalMs);
+    }
+
+    playDetunedVoice(freq, type, duration, baseGain, filterFreq = 1200, sendToDelay = false) {
+        if (!this.ctx || !this.masterMusicGain || userSettings.musicVolume <= 0.001) return;
         try {
-            const scaledGain = Math.max(0.001, gainVal * userSettings.volume);
+            const now = this.ctx.currentTime;
+            const osc1 = this.ctx.createOscillator();
+            const osc2 = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const gain = this.ctx.createGain();
+
+            osc1.type = type;
+            osc2.type = type;
+            osc1.frequency.setValueAtTime(freq, now);
+            osc2.frequency.setValueAtTime(freq, now);
+            osc1.detune.setValueAtTime(-7, now);
+            osc2.detune.setValueAtTime(7, now);
+
+            filter.type = 'lowpass';
+            filter.Q.setValueAtTime(2.6, now);
+            filter.frequency.setValueAtTime(filterFreq, now);
+            filter.frequency.exponentialRampToValueAtTime(Math.max(180, filterFreq * 0.42), now + duration);
+
+            const vol = Math.max(0.0005, baseGain * 1.95 * userSettings.musicVolume);
+            gain.gain.setValueAtTime(0.0005, now);
+            gain.gain.linearRampToValueAtTime(vol, now + 0.018);
+            gain.gain.exponentialRampToValueAtTime(0.0005, now + duration);
+
+            osc1.connect(filter);
+            osc2.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.masterMusicGain);
+
+            if (sendToDelay && this.delayNode) {
+                const sendGain = this.ctx.createGain();
+                sendGain.gain.setValueAtTime(0.35, now);
+                gain.connect(sendGain);
+                sendGain.connect(this.delayNode);
+            }
+
+            osc1.start(now);
+            osc2.start(now);
+            osc1.stop(now + duration + 0.03);
+            osc2.stop(now + duration + 0.03);
+        } catch (e) {}
+    }
+
+    playSubBass(freq, duration, baseGain) {
+        if (!this.ctx || !this.masterMusicGain || userSettings.musicVolume <= 0.001) return;
+        try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+
+            const vol = Math.max(0.0005, baseGain * 1.8 * userSettings.musicVolume);
+            gain.gain.setValueAtTime(0.0005, now);
+            gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0005, now + duration);
+
+            osc.connect(gain);
+            gain.connect(this.masterMusicGain);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+        } catch (e) {}
+    }
+
+    playDrumKick(baseGain) {
+        if (!this.ctx || !this.masterMusicGain || userSettings.musicVolume <= 0.001) return;
+        try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            const vol = Math.max(0.0005, baseGain * 1.65 * userSettings.musicVolume);
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(145, now);
+            osc.frequency.exponentialRampToValueAtTime(34, now + 0.16);
+
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.19);
+
+            osc.connect(gain);
+            gain.connect(this.masterMusicGain);
+            osc.start(now);
+            osc.stop(now + 0.2);
+        } catch (e) {}
+    }
+
+    playNoiseSnare(baseGain) {
+        if (!this.ctx || !this.masterMusicGain || !this.noiseBuffer || userSettings.musicVolume <= 0.001) return;
+        try {
+            const now = this.ctx.currentTime;
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = this.noiseBuffer;
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(1450, now);
+            filter.Q.setValueAtTime(0.9, now);
+
+            const gain = this.ctx.createGain();
+            const vol = Math.max(0.0005, baseGain * 1.5 * userSettings.musicVolume);
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.17);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.masterMusicGain);
+            noise.start(now);
+            noise.stop(now + 0.18);
+        } catch (e) {}
+    }
+
+    playNoiseHat(duration, baseGain) {
+        if (!this.ctx || !this.masterMusicGain || !this.noiseBuffer || userSettings.musicVolume <= 0.001) return;
+        try {
+            const now = this.ctx.currentTime;
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = this.noiseBuffer;
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.setValueAtTime(6800, now);
+
+            const gain = this.ctx.createGain();
+            const vol = Math.max(0.0005, baseGain * 1.4 * userSettings.musicVolume);
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.exponentialRampToValueAtTime(0.0005, now + duration);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.masterMusicGain);
+            noise.start(now);
+            noise.stop(now + duration + 0.01);
+        } catch (e) {}
+    }
+
+    playTone(freqStart, freqEnd, duration, type = 'sawtooth', baseGain = 0.14) {
+        if (!this.ctx || userSettings.volume <= 0.001) return;
+        try {
             const now = this.ctx.currentTime;
             const osc = this.ctx.createOscillator();
             const gain = this.ctx.createGain();
             osc.type = type;
-            osc.frequency.setValueAtTime(freq, now);
-            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+            osc.frequency.setValueAtTime(freqStart, now);
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
 
+            const scaledGain = Math.max(0.001, baseGain * userSettings.volume);
             gain.gain.setValueAtTime(scaledGain, now);
             gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
@@ -1398,408 +1730,477 @@ class SoundEngine {
         } catch (e) {}
     }
 
-    playShoot() {
-        this.playTone(220, 55, 0.14, 'sawtooth', 0.16);
-        this.playTone(540, 120, 0.08, 'square', 0.08);
+    shoot() {
+        this.playTone(220, 68, 0.14, 'sawtooth', 0.15);
+        this.playTone(540, 140, 0.07, 'square', 0.06);
     }
 
-    playVent(isOverload) {
-        if (isOverload) {
-            this.playTone(130, 680, 0.35, 'sawtooth', 0.22);
-            this.playTone(90, 32, 0.55, 'sine', 0.28);
+    enemyShoot(type) {
+        if (type === 'crusher') {
+            this.playTone(150, 48, 0.18, 'sawtooth', 0.09);
+        } else if (type === 'skitter') {
+            this.playTone(620, 260, 0.08, 'triangle', 0.07);
         } else {
-            this.playTone(340, 95, 0.22, 'triangle', 0.15);
+            this.playTone(340, 120, 0.11, 'square', 0.07);
         }
     }
 
-    playHazardKill() {
-        this.playTone(460, 920, 0.16, 'triangle', 0.14);
-        this.playTone(690, 1180, 0.22, 'sine', 0.12);
+    dash(isOverload) {
+        if (isOverload) {
+            this.playTone(130, 620, 0.42, 'sawtooth', 0.24);
+            this.playTone(90, 32, 0.55, 'sine', 0.28);
+        } else {
+            this.playTone(460, 110, 0.22, 'triangle', 0.16);
+        }
     }
 
-    playHit() {
-        this.playTone(140, 48, 0.12, 'square', 0.14);
+    hazardKill() {
+        this.playTone(310, 880, 0.24, 'square', 0.14);
+        setTimeout(() => this.playTone(520, 1080, 0.2, 'sine', 0.12), 55);
     }
 
-    playUpgrade() {
-        this.playTone(380, 760, 0.18, 'triangle', 0.15);
-        setTimeout(() => this.playTone(570, 1140, 0.22, 'sine', 0.14), 80);
+    upgradePick(rarityName) {
+        const boost = rarityName === 'MYTHIC' ? 240 : rarityName === 'LEGENDARY' ? 160 : 0;
+        this.playTone(320 + boost, 640 + boost, 0.15, 'triangle', 0.16);
+        setTimeout(() => this.playTone(480 + boost, 960 + boost, 0.22, 'sine', 0.16), 85);
+    }
+
+    bossAlert() {
+        this.playTone(110, 55, 0.5, 'sawtooth', 0.25);
+        setTimeout(() => this.playTone(145, 65, 0.55, 'sawtooth', 0.25), 220);
+    }
+
+    hit() {
+        this.playTone(140, 45, 0.18, 'sawtooth', 0.2);
     }
 }
 
-const sound = new SoundEngine();
+const sfx = new SoundEngine();
 
 /**
  * ============================================================================
- *  CANVAS & GAME STATE INITIALIZATION
+ *  ARENA GEOMETRY: SMELTERS, PILLARS & ROTATING PLASMA CUTTERS
+ * ============================================================================
+ */
+const SMELTER_PITS = [
+    { x: 0,    y: 0,    r: 112 },
+    { x: -470, y: -300, r: 78  },
+    { x: 470,  y: 300,  r: 78  }
+];
+
+const ARENA_PILLARS = [
+    { x: -340, y: 260,  r: 44 },
+    { x: 340,  y: -260, r: 44 },
+    { x: -560, y: 80,   r: 36 },
+    { x: 560,  y: -80,  r: 36 }
+];
+
+const PLASMA_CUTTERS = [
+    { cx: 0,    cy: 0,    innerR: 132, outerR: 255, speedMult: 1.0,  phase: 0 },
+    { cx: 0,    cy: 0,    innerR: 132, outerR: 255, speedMult: 1.0,  phase: Math.PI },
+    { cx: -470, cy: -300, innerR: 92,  outerR: 185, speedMult: -1.35, phase: 0.7 },
+    { cx: 470,  cy: 300,  innerR: 92,  outerR: 185, speedMult: -1.35, phase: 2.3 },
+    { cx: 0,    cy: -450, innerR: 18,  outerR: 145, speedMult: 1.6,  phase: 1.1 },
+    { cx: 0,    cy: 450,  innerR: 18,  outerR: 145, speedMult: 1.6,  phase: 4.2 }
+];
+
+/**
+ * ============================================================================
+ *  GAME STATE & ENTITIES
  * ============================================================================
  */
 const canvas = document.getElementById('arena-canvas');
 const ctx = canvas.getContext('2d');
+const minimapCanvas = document.getElementById('minimap-canvas');
+const minimapCtx = minimapCanvas ? minimapCanvas.getContext('2d') : null;
 
-// UI Elements
-const hudArmorText = document.getElementById('armor-text');
-const hudArmorBar = document.getElementById('armor-bar');
-const hudHeatText = document.getElementById('heat-text');
-const hudHeatBar = document.getElementById('heat-bar');
-const hudWaveText = document.getElementById('wave-text');
-const hudCoreTimer = document.getElementById('core-timer');
-const hudScoreText = document.getElementById('score-text');
-const hudComboText = document.getElementById('combo-text');
-const hudZoomText = document.getElementById('zoom-text');
-const bossHud = document.getElementById('boss-hud');
-const bossNameEl = document.getElementById('boss-name');
-const bossHpTextEl = document.getElementById('boss-hp-text');
-const bossBarEl = document.getElementById('boss-bar');
-
-const startOverlay = document.getElementById('start-overlay');
-const settingsOverlay = document.getElementById('settings-overlay');
-const controlsOverlay = document.getElementById('controls-overlay');
-const upgradeOverlay = document.getElementById('upgrade-overlay');
-const upgradeWaveTag = document.getElementById('upgrade-wave-tag');
-const upgradeCardsContainer = document.getElementById('upgrade-cards-container');
-const endOverlay = document.getElementById('end-overlay');
-const endTag = document.getElementById('end-tag');
-const endTitle = document.getElementById('end-title');
-const endReason = document.getElementById('end-reason');
-const finalScoreEl = document.getElementById('final-score');
-const finalWaveEl = document.getElementById('final-wave');
-const finalKillsEl = document.getElementById('final-kills');
+let width = 0;
+let height = 0;
+let selectedDifficulty = 'medium';
+let selectedStartLevel = 1;
 
 const state = {
     running: false,
     pausedForUpgrade: false,
     pausedForSettings: false,
     pausedForControls: false,
-    width: 0,
-    height: 0,
-    halfW: CONFIG.ARENA_HALF_W,
-    halfH: CONFIG.ARENA_HALF_H,
-    camX: 0,
-    camY: 0,
-    zoom: CONFIG.ZOOM_DEFAULT,
-    targetZoom: CONFIG.ZOOM_DEFAULT,
-    selectedDifficulty: 'medium',
-    selectedStartLevel: 1,
     time: 0,
-    meltdownTimer: CONFIG.MELTDOWN_SECONDS,
+    timeLeft: CONFIG.MELTDOWN_SECONDS,
+    wave: 1,
     score: 0,
     combo: 1.0,
     comboTimer: 0,
-    wave: 1,
+    hazardKills: 0,
     enemiesToSpawn: 0,
-    enemiesKilledThisWave: 0,
-    totalHazardKills: 0,
     spawnTimer: 0,
-    screenShake: 0,
-    overheatTickTimer: 0,
-    currentDraftCards: [],
-    bossSpawned: false,
-    boss: null,
-
+    cutterAngle: 0,
+    shakeTime: 0,
+    shakeIntensity: 0,
+    camera: { x: 0, y: 0, zoom: CONFIG.ZOOM_DEFAULT },
+    bossActive: false,
+    bossSpawnedThisWave: false,
     player: null,
-    enemies: [],
     projectiles: [],
+    enemyProjectiles: [],
+    enemies: [],
+    lockedTarget: null,
     particles: [],
-    shockwaves: [],
     floatingTexts: [],
-    slagPits: [],
-    pillars: [],
-    cutters: []
+    shockwaves: [],
+    currentDraftCards: []
 };
 
-// Input Tracking
 const keys = {};
-const touchInput = { active: false, dx: 0, dy: 0 };
+const touchInput = { x: 0, y: 0, active: false };
 
-window.addEventListener('keydown', (e) => {
-    keys[e.code] = true;
-    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
-        e.preventDefault();
-    }
-
-    // Toggle Settings with ESC
-    if (e.code === 'Escape') {
-        if (state.pausedForControls) {
-            closeControlsModal();
-        } else if (state.pausedForSettings) {
-            closeSettingsModal();
-        } else if (!state.pausedForUpgrade && endOverlay.classList.contains('hidden')) {
-            openSettingsModal();
-        }
-        return;
-    }
-
-    // Toggle Controls manual with H
-    if (e.code === 'KeyH') {
-        if (state.pausedForControls) {
-            closeControlsModal();
-        } else if (!state.pausedForSettings && !state.pausedForUpgrade && endOverlay.classList.contains('hidden')) {
-            openControlsModal();
-        }
-        return;
-    }
-
-    if (state.pausedForSettings || state.pausedForControls) return;
-
-    // Zoom In ('I') and Zoom Out ('O') work anytime
-    if (e.code === 'KeyI') {
-        adjustZoom(CONFIG.ZOOM_STEP);
-    } else if (e.code === 'KeyO') {
-        adjustZoom(-CONFIG.ZOOM_STEP);
-    }
-
-    // Allow selecting upgrade cards with 1, 2, or 3 keys
-    if (state.pausedForUpgrade && state.currentDraftCards.length > 0) {
-        if (e.code === 'Digit1' || e.code === 'Numpad1') selectUpgradeCard(0);
-        if (e.code === 'Digit2' || e.code === 'Numpad2') selectUpgradeCard(1);
-        if (e.code === 'Digit3' || e.code === 'Numpad3') selectUpgradeCard(2);
-        return;
-    }
-
-    if (!state.running || state.pausedForUpgrade) return;
-
-    if (e.code === 'Space') {
-        fireCannon();
-    }
-    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyJ') {
-        triggerVentDash();
-    }
-});
-
-function openSettingsModal() {
-    state.pausedForSettings = true;
-    state.pausedForControls = false;
-    keys['Space'] = false;
-    controlsOverlay.classList.add('hidden');
-    settingsOverlay.classList.remove('hidden');
+function resizeCanvas() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width;
+    canvas.height = height;
 }
-
-function closeSettingsModal() {
-    state.pausedForSettings = false;
-    settingsOverlay.classList.add('hidden');
-}
-
-function openControlsModal() {
-    state.pausedForControls = true;
-    state.pausedForSettings = false;
-    keys['Space'] = false;
-    settingsOverlay.classList.add('hidden');
-    controlsOverlay.classList.remove('hidden');
-}
-
-function closeControlsModal() {
-    state.pausedForControls = false;
-    controlsOverlay.classList.add('hidden');
-}
-
-window.addEventListener('keyup', (e) => {
-    keys[e.code] = false;
-});
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
 
 function adjustZoom(delta) {
-    state.targetZoom = Math.max(
+    state.camera.zoom = Math.max(
         CONFIG.ZOOM_MIN,
-        Math.min(CONFIG.ZOOM_MAX, +(state.targetZoom + delta).toFixed(2))
+        Math.min(CONFIG.ZOOM_MAX, +(state.camera.zoom + delta).toFixed(2))
     );
-    if (hudZoomText) {
-        hudZoomText.textContent = `${Math.round(state.targetZoom * 100)}%`;
-    }
-    if (state.running && state.player) {
-        spawnFloatingText(
-            state.player.x,
-            state.player.y - 34,
-            `ZOOM ${Math.round(state.targetZoom * 100)}%`,
-            COLORS.arcCyan,
-            14
-        );
+    const zoomEl = document.getElementById('zoom-text');
+    if (zoomEl) {
+        zoomEl.textContent = `${Math.round(state.camera.zoom * 100)}%`;
     }
 }
-
-// Responsive Canvas Resizing
-function resizeCanvas() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    state.width = window.innerWidth;
-    state.height = window.innerHeight;
-    canvas.width = state.width * dpr;
-    canvas.height = state.height * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-
-window.addEventListener('resize', resizeCanvas);
 
 /**
  * ============================================================================
- *  FOUNDRY HAZARDS & MULTI-BAY ARENA SETUP
+ *  SETUP DIFFICULTY, LEVEL SELECTORS & SETTINGS UI
  * ============================================================================
  */
-function rebuildArenaHazards() {
-    state.halfW = CONFIG.ARENA_HALF_W;
-    state.halfH = CONFIG.ARENA_HALF_H;
+function initSetupSelectors() {
+    const levelContainer = document.getElementById('level-selector');
+    if (levelContainer) {
+        levelContainer.innerHTML = '';
+        LEVEL_CATALOG.forEach((item) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'level-btn' + (item.level === selectedStartLevel ? ' active' : '');
+            btn.dataset.level = item.level;
+            btn.innerHTML = `
+                <span class="level-num">LVL ${item.level}</span>
+                <span class="level-tier" style="color:${item.color};">${item.tier}</span>
+            `;
+            btn.addEventListener('click', () => {
+                selectedStartLevel = item.level;
+                document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+            levelContainer.appendChild(btn);
+        });
+    }
 
-    // 3 Molten Slag Smelter Pits across the foundry floor
-    state.slagPits = [
-        { x: 0,    y: 0,   radius: 105 },
-        { x: -500, y: 230, radius: 78  },
-        { x: 500,  y: -230, radius: 78 }
-    ];
+    document.querySelectorAll('.diff-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            selectedDifficulty = btn.dataset.diff;
+            document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        });
+    });
 
-    // 4 Structural Foundry Columns for tactical cover & deflection
-    state.pillars = [
-        { x: -340, y: -250, radius: 44 },
-        { x: 340,  y: 250,  radius: 44 },
-        { x: -340, y: 250,  radius: 36 },
-        { x: 340,  y: -250, radius: 36 }
-    ];
+    // Settings Controls
+    const musicSlider = document.getElementById('setting-music');
+    const musicVal = document.getElementById('setting-music-val');
+    if (musicSlider && musicVal) {
+        musicSlider.addEventListener('input', () => {
+            userSettings.musicVolume = Number(musicSlider.value) / 100;
+            musicVal.textContent = `${musicSlider.value}%`;
+        });
+    }
 
-    // 5 Rotating Plasma Cutter Beams distributed across bays
-    state.cutters = [
-        { cx: 0,    cy: 0,    angle: 0,              innerR: 122, outerR: 285, speed: 0.90 },
-        { cx: 0,    cy: 0,    angle: Math.PI,        innerR: 122, outerR: 285, speed: 0.90 },
-        { cx: -500, cy: 230,  angle: Math.PI * 0.5,  innerR: 92,  outerR: 225, speed: -1.15 },
-        { cx: 500,  cy: -230, angle: Math.PI * 1.5,  innerR: 92,  outerR: 225, speed: -1.15 },
-        { cx: 0,    cy: -430, angle: 0.4,            innerR: 24,  outerR: 165, speed: 1.35 }
-    ];
-}
+    document.querySelectorAll('#setting-theme-group .opt-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+            userSettings.theme = btn.dataset.theme;
+            document.querySelectorAll('#setting-theme-group .opt-pill').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            applyAccentCSS();
+        });
+    });
 
-function createPlayer() {
-    return {
-        x: 0,
-        y: 260,
-        vx: 0,
-        vy: 0,
-        angle: -Math.PI / 2,
-        radius: CONFIG.PLAYER_RADIUS,
-        hp: CONFIG.PLAYER_MAX_HP,
-        maxHp: CONFIG.PLAYER_MAX_HP,
-        heat: 0,
-        fireTimer: 0,
-        dashTimer: 0,
-        dashActiveTimer: 0,
-        invulnTimer: 0,
+    document.querySelectorAll('#setting-cb-group .opt-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+            userSettings.colorblind = btn.dataset.cb;
+            document.querySelectorAll('#setting-cb-group .opt-pill').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        });
+    });
 
-        // Upgradeable Stats
-        speedMult: 1.0,
-        fireRateMult: 1.0,
-        knockbackMult: 1.0,
-        damageBonus: 0,
-        heatCostMult: 1.0,
-        coolRateMult: 1.0,
-        dashSpeedMult: 1.0,
-        dashCooldownMult: 1.0,
-        overloadRadiusMult: 1.0,
-        overloadDamageBonus: 0,
-        splitShots: 0,
-        projSpeedMult: 1.0,
-        lifesteal: 0
+    const bindToggle = (id, key) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('click', () => {
+            userSettings[key] = !userSettings[key];
+            el.textContent = userSettings[key] ? 'ENABLED' : 'DISABLED';
+            el.classList.toggle('off', !userSettings[key]);
+        });
     };
+    bindToggle('toggle-shake', 'screenShake');
+    bindToggle('toggle-autoaim', 'autoAim');
+    bindToggle('toggle-grid', 'showGrid');
+    bindToggle('toggle-popups', 'showPopups');
+
+    const openSettings = () => {
+        sfx.init();
+        if (state.running && !state.pausedForUpgrade && !state.pausedForControls) {
+            state.pausedForSettings = true;
+        }
+        document.getElementById('settings-overlay').classList.remove('hidden');
+    };
+
+    const closeSettings = () => {
+        state.pausedForSettings = false;
+        document.getElementById('settings-overlay').classList.add('hidden');
+    };
+
+    const openControls = () => {
+        sfx.init();
+        if (state.running && !state.pausedForUpgrade && !state.pausedForSettings) {
+            state.pausedForControls = true;
+        }
+        document.getElementById('controls-overlay').classList.remove('hidden');
+    };
+
+    const closeControls = () => {
+        state.pausedForControls = false;
+        document.getElementById('controls-overlay').classList.add('hidden');
+    };
+
+    document.getElementById('open-settings-btn')?.addEventListener('click', openSettings);
+    document.getElementById('hud-settings-btn')?.addEventListener('click', openSettings);
+    document.getElementById('close-settings-btn')?.addEventListener('click', closeSettings);
+    document.getElementById('settings-lobby-btn')?.addEventListener('click', returnToLobby);
+    document.getElementById('hud-lobby-btn')?.addEventListener('click', returnToLobby);
+    document.getElementById('end-lobby-btn')?.addEventListener('click', returnToLobby);
+
+    document.getElementById('open-controls-btn')?.addEventListener('click', openControls);
+    document.getElementById('hud-controls-btn')?.addEventListener('click', openControls);
+    document.getElementById('close-controls-btn')?.addEventListener('click', closeControls);
+
+    document.getElementById('start-fullscreen-btn')?.addEventListener('click', toggleFullscreen);
+    document.getElementById('hud-fullscreen-btn')?.addEventListener('click', toggleFullscreen);
 }
 
-function startGame() {
-    sound.init();
-    resizeCanvas();
-    rebuildArenaHazards();
-    applyVisualSettings();
+let isTheaterFullscreen = false;
 
-    const diffSpec = DIFFICULTY_MODES[state.selectedDifficulty] || DIFFICULTY_MODES.medium;
+function updateFullscreenButtons(isFs) {
+    const label = isFs ? 'EXIT FULLSCREEN [F]' : 'FULLSCREEN [F]';
+    const startFsBtn = document.getElementById('start-fullscreen-btn');
+    const hudFsBtn = document.getElementById('hud-fullscreen-btn');
+    if (startFsBtn) startFsBtn.textContent = label;
+    if (hudFsBtn) hudFsBtn.textContent = label;
+}
+
+function toggleFullscreen() {
+    const container = document.getElementById('game-container') || document.documentElement;
+    const nativeFsEl = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+
+    if (!nativeFsEl && !isTheaterFullscreen) {
+        const reqFs = container.requestFullscreen || container.webkitRequestFullscreen || container.msRequestFullscreen;
+        if (reqFs) {
+            try {
+                const promise = reqFs.call(container);
+                if (promise && typeof promise.then === 'function') {
+                    promise.then(() => {
+                        updateFullscreenButtons(true);
+                        resizeCanvas();
+                    }).catch(() => {
+                        // Fallback to Theater Fullscreen if iframe blocks native Fullscreen API
+                        isTheaterFullscreen = true;
+                        container.classList.add('theater-fullscreen');
+                        updateFullscreenButtons(true);
+                        resizeCanvas();
+                    });
+                    return;
+                }
+            } catch (err) {}
+        }
+        isTheaterFullscreen = true;
+        container.classList.add('theater-fullscreen');
+        updateFullscreenButtons(true);
+        resizeCanvas();
+    } else {
+        if (nativeFsEl) {
+            const exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+            if (exitFs) {
+                try {
+                    exitFs.call(document);
+                } catch (err) {}
+            }
+        }
+        isTheaterFullscreen = false;
+        container.classList.remove('theater-fullscreen');
+        updateFullscreenButtons(false);
+        resizeCanvas();
+    }
+}
+
+['fullscreenchange', 'webkitfullscreenchange', 'msfullscreenchange'].forEach((evtName) => {
+    document.addEventListener(evtName, () => {
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || isTheaterFullscreen);
+        updateFullscreenButtons(isFs);
+        resizeCanvas();
+    });
+});
+
+function returnToLobby() {
+    sfx.init();
+    state.running = false;
+    state.pausedForUpgrade = false;
+    state.pausedForSettings = false;
+    state.pausedForControls = false;
+    state.bossActive = false;
+    state.enemies = [];
+    state.projectiles = [];
+    state.enemyProjectiles = [];
+    state.lockedTarget = null;
+    sfx.setMusicMode('lobby');
+
+    document.getElementById('settings-overlay').classList.add('hidden');
+    document.getElementById('controls-overlay').classList.add('hidden');
+    document.getElementById('upgrade-overlay').classList.add('hidden');
+    document.getElementById('end-overlay').classList.add('hidden');
+    document.getElementById('boss-hud').classList.add('hidden');
+    document.getElementById('minimap-container')?.classList.add('hidden');
+    document.getElementById('start-overlay').classList.remove('hidden');
+}
+
+function applyAccentCSS() {
+    const pal = getPalette();
+    document.querySelectorAll('.btn-primary').forEach(btn => {
+        btn.style.background = `linear-gradient(135deg, ${pal.deepPurple} 0%, ${pal.neonMagenta} 100%)`;
+        btn.style.borderColor = pal.neonMagenta;
+    });
+    const waveBadge = document.getElementById('wave-text');
+    if (waveBadge) waveBadge.style.color = pal.neonMagenta;
+    const scoreText = document.getElementById('score-text');
+    if (scoreText) scoreText.style.color = pal.neonMagenta;
+}
+
+initSetupSelectors();
+
+function unlockLobbyAudio() {
+    sfx.init();
+    window.removeEventListener('pointerdown', unlockLobbyAudio);
+}
+window.addEventListener('pointerdown', unlockLobbyAudio);
+
+/**
+ * ============================================================================
+ *  INITIALIZATION & WAVE MANAGEMENT
+ * ============================================================================
+ */
+function startGame() {
+    sfx.init();
+    sfx.setMusicMode('game');
+    const diffCfg = DIFFICULTY_MODES[selectedDifficulty] || DIFFICULTY_MODES.medium;
 
     state.running = true;
     state.pausedForUpgrade = false;
     state.pausedForSettings = false;
     state.pausedForControls = false;
     state.time = 0;
-    state.meltdownTimer = Math.max(60, CONFIG.MELTDOWN_SECONDS + diffSpec.timeBonus);
+    state.timeLeft = Math.max(75, CONFIG.MELTDOWN_SECONDS + diffCfg.timeBonus);
+    state.wave = selectedStartLevel;
     state.score = 0;
     state.combo = 1.0;
     state.comboTimer = 0;
-    state.wave = state.selectedStartLevel;
-    state.screenShake = 0;
-    state.overheatTickTimer = 0;
-    state.bossSpawned = false;
-    state.boss = null;
-    bossHud.classList.add('hidden');
-
-    state.player = createPlayer();
-    state.camX = state.player.x;
-    state.camY = state.player.y;
-    state.zoom = state.targetZoom;
-
-    state.enemies = [];
+    state.hazardKills = 0;
+    state.cutterAngle = 0;
+    state.shakeTime = 0;
+    state.camera = { x: 0, y: 260, zoom: state.camera.zoom || CONFIG.ZOOM_DEFAULT };
+    state.bossActive = false;
+    state.bossSpawnedThisWave = false;
     state.projectiles = [];
+    state.enemyProjectiles = [];
+    state.enemies = [];
+    state.lockedTarget = null;
     state.particles = [];
-    state.shockwaves = [];
     state.floatingTexts = [];
-    state.totalHazardKills = 0;
+    state.shockwaves = [];
 
-    startOverlay.classList.add('hidden');
-    settingsOverlay.classList.add('hidden');
-    controlsOverlay.classList.add('hidden');
-    upgradeOverlay.classList.add('hidden');
-    endOverlay.classList.add('hidden');
+    state.player = {
+        x: 0,
+        y: 260,
+        vx: 0,
+        vy: 0,
+        radius: CONFIG.PLAYER_RADIUS,
+        hp: CONFIG.PLAYER_MAX_HP,
+        maxHp: CONFIG.PLAYER_MAX_HP,
+        heat: 0,
+        aimAngle: -Math.PI / 2,
+        fireTimer: 0,
+        dashCooldown: 0,
+        dashActiveTime: 0,
+        invulnTime: 1.0,
+        speedMult: 1.0,
+        dashSpeedMult: 1.0,
+        dashCooldownMult: 1.0,
+        knockbackMult: 1.0,
+        damageBonus: 0,
+        fireRateMult: 1.0,
+        projSpeedMult: 1.0,
+        coolRateMult: 1.0,
+        heatCostMult: 1.0,
+        overloadRadiusMult: 1.0,
+        overloadDamageBonus: 0,
+        splitShots: 0,
+        lifesteal: 0
+    };
 
-    setupWave(state.selectedStartLevel);
+    document.getElementById('start-overlay').classList.add('hidden');
+    document.getElementById('end-overlay').classList.add('hidden');
+    document.getElementById('upgrade-overlay').classList.add('hidden');
+    document.getElementById('settings-overlay').classList.add('hidden');
+    document.getElementById('controls-overlay').classList.add('hidden');
+    document.getElementById('boss-hud').classList.add('hidden');
+    document.getElementById('minimap-container')?.classList.remove('hidden');
+
+    startWave(selectedStartLevel);
     updateHUD();
 }
 
-function setupWave(waveNum) {
-    state.wave = waveNum;
-    state.enemiesToSpawn = CONFIG.WAVE_BASE_ENEMIES + (waveNum * CONFIG.WAVE_ENEMY_INCREMENT) + Math.floor(waveNum * waveNum * 0.25);
-    state.enemiesKilledThisWave = 0;
-    state.spawnTimer = 0.45;
-    state.bossSpawned = false;
-    state.boss = null;
-    bossHud.classList.add('hidden');
-
-    // Speed up plasma cutters slightly each wave
-    const cutterSpeedBoost = 1 + (waveNum - 1) * 0.08;
-    state.cutters.forEach((c) => {
-        const sign = c.speed >= 0 ? 1 : -1;
-        const base = Math.abs(c.speed) > 1.2 ? 1.35 : (Math.abs(c.speed) > 1.0 ? 1.15 : 0.90);
-        c.speed = sign * base * cutterSpeedBoost;
-    });
-
-    const bannerText = waveNum === CONFIG.TOTAL_WAVES
-        ? `FINAL WAVE ${waveNum} // OMEGA BOSS INBOUND`
-        : `WAVE ${String(waveNum).padStart(2, '0')} // ${state.enemiesToSpawn} HOSTILES`;
-    spawnFloatingText(state.player.x, state.player.y - 45, bannerText, COLORS.neonMagenta, 20);
+function getWaveEnemyCount(waveNum) {
+    return CONFIG.WAVE_BASE_ENEMIES + (waveNum * CONFIG.WAVE_ENEMY_INCREMENT) + Math.floor(waveNum * waveNum * 0.28);
 }
 
-function spawnWave10Boss() {
-    state.bossSpawned = true;
-    const diffSpec = DIFFICULTY_MODES[state.selectedDifficulty] || DIFFICULTY_MODES.medium;
-    const bossMaxHp = Math.round(1850 * diffSpec.enemyStatMult);
-    state.boss = {
-        name: 'OMEGA WARDEN // CORE OVERSEER',
-        x: 0,
-        y: -460,
-        vx: 0,
-        vy: 0,
-        angle: Math.PI / 2,
-        radius: 52,
-        speed: 132 * (0.85 + diffSpec.enemyStatMult * 0.15),
-        mass: 4.5,
-        hp: bossMaxHp,
-        maxHp: bossMaxHp,
-        stunTimer: 0,
-        attackTimer: 2.2,
-        chargeTimer: 0,
-        phase: 1
-    };
+function startWave(waveNum) {
+    const pal = getPalette();
+    state.wave = waveNum;
+    state.bossActive = false;
+    state.bossSpawnedThisWave = false;
+    state.enemiesToSpawn = getWaveEnemyCount(waveNum);
+    state.spawnTimer = 0.35;
 
-    bossHud.classList.remove('hidden');
-    bossNameEl.textContent = state.boss.name;
-    bossHpTextEl.textContent = '100%';
-    bossBarEl.style.width = '100%';
+    const lvlMeta = LEVEL_CATALOG[waveNum - 1] || LEVEL_CATALOG[0];
+    const diffCfg = DIFFICULTY_MODES[selectedDifficulty] || DIFFICULTY_MODES.medium;
 
-    state.screenShake = 18;
-    sound.playVent(true);
-    spawnShockwave(state.boss.x, state.boss.y, 260, COLORS.dangerRed, 5);
-    spawnFloatingText(state.boss.x, state.boss.y - 60, 'WARNING: OMEGA WARDEN DEPLOYED!', COLORS.dangerRed, 22);
+    document.getElementById('boss-hud').classList.add('hidden');
+    document.getElementById('wave-text').textContent =
+        `LVL ${String(waveNum).padStart(2, '0')} [${lvlMeta.tier}] // ${diffCfg.label.toUpperCase()}`;
+
+    spawnFloatingText(
+        state.player.x,
+        state.player.y - 45,
+        waveNum === CONFIG.TOTAL_WAVES
+            ? 'FINAL LEVEL 10 // BOSS GUARDIAN INCOMING'
+            : `LEVEL ${waveNum} (${lvlMeta.tier}) — ${state.enemiesToSpawn} HOSTILES`,
+        pal.neonMagenta
+    );
 }
 
 /**
  * ============================================================================
- *  BETWEEN-WAVE UPGRADE CARD DRAFT (RARITIES: COMMON -> MYTHIC)
+ *  BETWEEN-WAVE UPGRADE CARD DRAFT (5 RARITIES: COMMON -> MYTHIC)
  * ============================================================================
  */
 function rollRarity() {
@@ -1812,1004 +2213,930 @@ function rollRarity() {
     return RARITIES[0];
 }
 
-function openUpgradeDraft() {
+function triggerWaveUpgradeDraft() {
     state.pausedForUpgrade = true;
-    keys['Space'] = false;
-
-    // Every wave heals +15 HP
     const p = state.player;
-    const prevHp = p.hp;
-    p.hp = Math.min(p.maxHp, p.hp + CONFIG.WAVE_CLEAR_HEAL);
-    const healedAmt = Math.round(p.hp - prevHp);
+    const pal = getPalette();
 
-    // Every 3 waves adds +10 seconds to the meltdown clock
-    let bonusTimeMsg = '';
+    const healAmount = CONFIG.WAVE_CLEAR_HEAL;
+    p.hp = Math.min(p.maxHp, p.hp + healAmount);
+
+    let timeBonus = 0;
     if (state.wave % 3 === 0) {
-        state.meltdownTimer += CONFIG.TIME_EVERY_3_WAVES;
-        bonusTimeMsg = ` // +${CONFIG.TIME_EVERY_3_WAVES}s CLOCK BONUS`;
+        timeBonus = CONFIG.TIME_EVERY_3_WAVES;
+        state.timeLeft += timeBonus;
     }
-
     updateHUD();
 
-    // Filter out Lifesteal once maxed at Tier 3
-    const availablePool = UPGRADE_POOL.filter(u => !(u.isLifesteal && (p.lifesteal || 0) >= 3));
+    const availablePool = UPGRADE_POOL.filter(u => !(u.isLifesteal && p.lifesteal >= 3));
     const shuffled = [...availablePool].sort(() => Math.random() - 0.5);
-    const picked = shuffled.slice(0, 3);
-
-    state.currentDraftCards = picked.map((card) => ({
-        upgrade: card,
-        rarity: rollRarity()
+    const chosen = shuffled.slice(0, 3).map(upg => ({
+        upgrade: upg,
+        rarity: upg.isLifesteal
+            ? RARITIES[Math.min(4, (p.lifesteal || 0) + 1)]
+            : rollRarity()
     }));
+    state.currentDraftCards = chosen;
 
-    upgradeWaveTag.textContent = `WAVE ${String(state.wave).padStart(2, '0')} CLEARED // +${healedAmt} HP REPAIRED${bonusTimeMsg}`;
-    upgradeCardsContainer.innerHTML = '';
+    let bannerText = `LEVEL ${String(state.wave).padStart(2, '0')} CLEARED // +${healAmount} HP REPAIRED`;
+    if (timeBonus > 0) {
+        bannerText += ` // +${timeBonus}s REACTOR EXTENSION`;
+    }
+    document.getElementById('upgrade-wave-tag').textContent = bannerText;
+    const container = document.getElementById('upgrade-cards-container');
+    container.innerHTML = '';
 
-    state.currentDraftCards.forEach((entry, idx) => {
+    chosen.forEach((entry, index) => {
         const { upgrade, rarity } = entry;
-        const statLines = upgrade.getStats(rarity.mult, p);
+        const statsList = upgrade.getStats(rarity.mult, p);
+        const card = document.createElement('div');
+        card.className = 'upgrade-card';
+        card.style.setProperty('--rarity-color', rarity.color);
+        card.style.setProperty('--rarity-glow', rarity.glow);
 
-        const cardEl = document.createElement('div');
-        cardEl.className = 'upgrade-card';
-        cardEl.style.setProperty('--rarity-color', rarity.color);
-        cardEl.style.setProperty('--rarity-glow', rarity.glow);
+        const badgeLabel = upgrade.isLifesteal
+            ? `TIER ${(p.lifesteal || 0) + 1} / 3`
+            : rarity.name;
 
-        cardEl.innerHTML = `
+        card.innerHTML = `
             <div>
                 <div class="card-header-row">
-                    <span class="card-rarity-pill">${rarity.name}</span>
-                    <span class="card-key-hint">KEY [${idx + 1}]</span>
+                    <span class="card-rarity-pill">${badgeLabel}</span>
+                    <span class="card-key-hint">KEY [${index + 1}]</span>
                 </div>
                 <div class="card-title">${upgrade.name}</div>
                 <div class="card-summary">${upgrade.summary}</div>
-                <div class="card-stat-box">
-                    ${statLines.map(line => `<div class="card-stat-line">▸ ${line}</div>`).join('')}
-                </div>
             </div>
-            <div class="card-cta">INSTALL ${rarity.name} MODULE</div>
+            <div>
+                <div class="card-stat-box">
+                    ${statsList.map(s => `<div class="card-stat-line">&bull; ${s}</div>`).join('')}
+                </div>
+                <div class="card-cta" style="background:${pal.deepPurple};">INSTALL MODULE</div>
+            </div>
         `;
-        cardEl.addEventListener('click', () => selectUpgradeCard(idx));
-        upgradeCardsContainer.appendChild(cardEl);
+        card.addEventListener('click', () => selectUpgradeCard(index));
+        container.appendChild(card);
     });
 
-    upgradeOverlay.classList.remove('hidden');
+    document.getElementById('upgrade-overlay').classList.remove('hidden');
 }
 
 function selectUpgradeCard(index) {
     if (!state.pausedForUpgrade || !state.currentDraftCards[index]) return;
-    const chosen = state.currentDraftCards[index];
-    chosen.upgrade.apply(state.player, chosen.rarity.mult);
+    const { upgrade, rarity } = state.currentDraftCards[index];
 
-    sound.playUpgrade();
-    spawnShockwave(state.player.x, state.player.y, 175, chosen.rarity.color, 4);
-    spawnFloatingText(
-        state.player.x,
-        state.player.y - 34,
-        `${chosen.rarity.name}: ${chosen.upgrade.name.toUpperCase()}`,
-        chosen.rarity.color,
-        16
-    );
+    upgrade.apply(state.player, rarity.mult);
+    sfx.upgradePick(rarity.name);
 
-    state.currentDraftCards = [];
     state.pausedForUpgrade = false;
-    upgradeOverlay.classList.add('hidden');
+    state.currentDraftCards = [];
+    document.getElementById('upgrade-overlay').classList.add('hidden');
 
-    setupWave(state.wave + 1);
+    startWave(state.wave + 1);
+    spawnFloatingText(state.player.x, state.player.y - 34, `${rarity.name}: ${upgrade.name}`, rarity.color);
     updateHUD();
 }
 
 /**
  * ============================================================================
- *  COMBAT & CORE MECHANICS (BLAST, VENT / DASH, OVERLOAD)
+ *  PLAYER ACTIONS: SCRAP CANNON BLAST & VENT / OVERLOAD DASH
  * ============================================================================
  */
-function findNearestThreat(px, py) {
-    let best = null;
-    let bestDist = Infinity;
-
-    for (const e of state.enemies) {
-        const d = Math.hypot(e.x - px, e.y - py);
-        if (d < bestDist) {
-            bestDist = d;
-            best = e;
-        }
-    }
-
-    if (state.boss) {
-        const db = Math.hypot(state.boss.x - px, state.boss.y - py);
-        if (db < bestDist) {
-            best = state.boss;
-        }
-    }
-
-    return best;
-}
-
-function fireCannon() {
+function fireScrapCannon() {
     const p = state.player;
-    if (!p || p.fireTimer > 0) return;
+    if (p.fireTimer > 0) return;
 
-    p.fireTimer = CONFIG.FIRE_COOLDOWN / p.fireRateMult;
-    p.heat = Math.min(100, p.heat + CONFIG.HEAT_PER_SHOT * p.heatCostMult);
-
-    if (userSettings.autoAim) {
-        const target = findNearestThreat(p.x, p.y);
+    if (userSettings.autoAim && state.enemies.length > 0) {
+        const target = findNearestEnemy(p.x, p.y);
         if (target) {
-            p.angle = Math.atan2(target.y - p.y, target.x - p.x);
+            state.lockedTarget = target;
+            p.aimAngle = Math.atan2(target.y - p.y, target.x - p.x);
         }
     }
 
-    const projSpeed = CONFIG.PROJECTILE_SPEED * p.projSpeedMult;
-    const projKb = CONFIG.PROJECTILE_KNOCKBACK * p.knockbackMult;
-    const projDmg = CONFIG.PROJECTILE_DAMAGE + p.damageBonus;
+    const pal = getPalette();
+    p.fireTimer = CONFIG.FIRE_COOLDOWN / p.fireRateMult;
+    p.heat = Math.min(CONFIG.OVERLOAD_THRESHOLD, p.heat + (CONFIG.HEAT_PER_SHOT * p.heatCostMult));
+    sfx.shoot();
 
-    // Primary heavy scrap slug
-    const muzzleDist = p.radius + 12;
+    const speed = CONFIG.PROJECTILE_SPEED * p.projSpeedMult;
+    const damage = CONFIG.PROJECTILE_DAMAGE + p.damageBonus;
+    const knockback = CONFIG.PROJECTILE_KNOCKBACK * p.knockbackMult;
+
     state.projectiles.push({
-        x: p.x + Math.cos(p.angle) * muzzleDist,
-        y: p.y + Math.sin(p.angle) * muzzleDist,
-        vx: Math.cos(p.angle) * projSpeed,
-        vy: Math.sin(p.angle) * projSpeed,
+        x: p.x + Math.cos(p.aimAngle) * (p.radius + 8),
+        y: p.y + Math.sin(p.aimAngle) * (p.radius + 8),
+        vx: Math.cos(p.aimAngle) * speed,
+        vy: Math.sin(p.aimAngle) * speed,
         radius: 7,
-        life: 0.95,
-        knockback: projKb,
-        damage: projDmg,
-        fromBoss: false
+        damage,
+        knockback,
+        life: 0.72
     });
 
-    // Optional twin-bore scatter pellets
     if (p.splitShots > 0) {
-        const offsets = p.splitShots === 1 ? [-0.17, 0.17] : [-0.26, -0.12, 0.12, 0.26];
-        for (const offset of offsets) {
-            const a = p.angle + offset;
+        const spreadAngles = p.splitShots === 1 ? [-0.22, 0.22] : [-0.32, -0.15, 0.15, 0.32];
+        for (const offset of spreadAngles) {
+            const ang = p.aimAngle + offset;
             state.projectiles.push({
-                x: p.x + Math.cos(a) * muzzleDist,
-                y: p.y + Math.sin(a) * muzzleDist,
-                vx: Math.cos(a) * (projSpeed * 0.92),
-                vy: Math.sin(a) * (projSpeed * 0.92),
+                x: p.x + Math.cos(ang) * (p.radius + 6),
+                y: p.y + Math.sin(ang) * (p.radius + 6),
+                vx: Math.cos(ang) * (speed * 0.9),
+                vy: Math.sin(ang) * (speed * 0.9),
                 radius: 4.5,
-                life: 0.75,
-                knockback: projKb * 0.55,
-                damage: Math.round(projDmg * 0.55),
-                fromBoss: false
+                damage: Math.round(damage * 0.45),
+                knockback: knockback * 0.55,
+                life: 0.52
             });
         }
     }
 
-    // Recoil kick
-    p.vx -= Math.cos(p.angle) * 65;
-    p.vy -= Math.sin(p.angle) * 65;
-    state.screenShake = Math.max(state.screenShake, 4.5);
-    sound.playShoot();
+    p.vx -= Math.cos(p.aimAngle) * 55;
+    p.vy -= Math.sin(p.aimAngle) * 55;
 
-    spawnParticles(
-        p.x + Math.cos(p.angle) * muzzleDist,
-        p.y + Math.sin(p.angle) * muzzleDist,
-        10,
-        COLORS.neonMagenta,
-        240
-    );
+    for (let i = 0; i < 8; i++) {
+        const spread = p.aimAngle + (Math.random() - 0.5) * 0.65;
+        const spd = 120 + Math.random() * 200;
+        spawnParticle(
+            p.x + Math.cos(p.aimAngle) * 20,
+            p.y + Math.sin(p.aimAngle) * 20,
+            Math.cos(spread) * spd,
+            Math.sin(spread) * spd,
+            p.heat >= 85 ? pal.slagOrange : pal.neonMagenta,
+            0.22,
+            3.5
+        );
+    }
 
-    if (p.heat >= 100) {
-        spawnFloatingText(p.x, p.y - 30, 'HEAT 100% — PRESS SHIFT FOR OVERLOAD!', COLORS.slagGold, 13);
+    if (p.heat >= CONFIG.OVERLOAD_THRESHOLD) {
+        spawnFloatingText(p.x, p.y - 30, 'CORE 100% — VENT NOW FOR OVERLOAD!', pal.slagGold);
     }
 }
 
 function triggerVentDash() {
     const p = state.player;
-    if (!p || p.dashTimer > 0) return;
+    if (p.dashCooldown > 0) return;
 
-    const isOverload = p.heat >= CONFIG.OVERLOAD_THRESHOLD;
-    p.dashTimer = CONFIG.DASH_COOLDOWN * p.dashCooldownMult;
-    p.dashActiveTimer = 0.20;
-    p.invulnTimer = 0.26;
+    const pal = getPalette();
+    const isOverload = p.heat >= CONFIG.OVERLOAD_THRESHOLD - 0.5;
+    const dumpedHeatRatio = p.heat / CONFIG.OVERLOAD_THRESHOLD;
 
-    const dashSpd = CONFIG.DASH_SPEED * p.dashSpeedMult;
-    p.vx = Math.cos(p.angle) * dashSpd;
-    p.vy = Math.sin(p.angle) * dashSpd;
+    p.dashCooldown = CONFIG.DASH_COOLDOWN * p.dashCooldownMult;
+    p.dashActiveTime = 0.17;
+    p.invulnTime = 0.34;
 
-    const radius = (isOverload ? CONFIG.OVERLOAD_RADIUS : CONFIG.VENT_SHOCKWAVE_RADIUS) * p.overloadRadiusMult;
-    const force = isOverload ? CONFIG.OVERLOAD_KNOCKBACK : CONFIG.VENT_KNOCKBACK;
-    const damage = isOverload ? (CONFIG.OVERLOAD_DAMAGE + p.overloadDamageBonus) : 8;
-    const ringColor = isOverload ? COLORS.neonMagenta : COLORS.arcCyan;
+    const dashBoost = (CONFIG.DASH_SPEED * p.dashSpeedMult) * (1 + dumpedHeatRatio * 0.38);
+    p.vx = Math.cos(p.aimAngle) * dashBoost;
+    p.vy = Math.sin(p.aimAngle) * dashBoost;
 
-    spawnShockwave(p.x, p.y, radius, ringColor, isOverload ? 6 : 3);
-    spawnParticles(p.x, p.y, isOverload ? 42 : 20, ringColor, isOverload ? 420 : 260);
-    state.screenShake = Math.max(state.screenShake, isOverload ? 16 : 7);
-    sound.playVent(isOverload);
+    const baseRadius = isOverload
+        ? CONFIG.OVERLOAD_RADIUS * p.overloadRadiusMult
+        : CONFIG.VENT_SHOCKWAVE_RADIUS + dumpedHeatRatio * 55;
+    const kbForce = isOverload
+        ? CONFIG.OVERLOAD_KNOCKBACK * p.knockbackMult
+        : (CONFIG.VENT_KNOCKBACK + dumpedHeatRatio * 240) * p.knockbackMult;
+    const dmg = isOverload ? (CONFIG.OVERLOAD_DAMAGE + p.overloadDamageBonus) : 12;
 
-    if (isOverload) {
-        spawnFloatingText(p.x, p.y - 34, 'OVERLOAD NOVA!!', COLORS.neonMagenta, 19);
-    } else if (p.heat > 5) {
-        spawnFloatingText(p.x, p.y - 28, 'HEAT VENTED', COLORS.arcCyan, 13);
-    }
+    state.shockwaves.push({
+        x: p.x,
+        y: p.y,
+        radius: 14,
+        maxRadius: baseRadius,
+        color: isOverload ? pal.slagGold : pal.cyan,
+        alpha: 1.0,
+        lineWidth: isOverload ? 9 : 4
+    });
 
-    // Apply shockwave knockback to all enemies
     for (const e of state.enemies) {
         const dx = e.x - p.x;
         const dy = e.y - p.y;
         const dist = Math.hypot(dx, dy);
-        if (dist < radius + e.radius && dist > 0.01) {
-            const falloff = 1 - (dist / (radius + e.radius)) * 0.45;
-            const impulse = (force * falloff) / e.mass;
-            e.vx += (dx / dist) * impulse;
-            e.vy += (dy / dist) * impulse;
-            e.hp -= damage;
-            e.stunTimer = isOverload ? 0.55 : 0.25;
+        if (dist < baseRadius + e.radius && dist > 0.001) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const falloff = 1 - (dist / (baseRadius + e.radius)) * 0.45;
+            e.vx += (nx * kbForce * falloff) / e.mass;
+            e.vy += (ny * kbForce * falloff) / e.mass;
+            e.hp -= dmg;
+            e.lastHitByPlayer = 2.8;
+            e.flashTime = 0.14;
         }
     }
 
-    // Apply shockwave to Wave 10 Boss if active
-    if (state.boss) {
-        const b = state.boss;
-        const dx = b.x - p.x;
-        const dy = b.y - p.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < radius + b.radius && dist > 0.01) {
-            const falloff = 1 - (dist / (radius + b.radius)) * 0.45;
-            const impulse = (force * falloff) / b.mass;
-            b.vx += (dx / dist) * impulse;
-            b.vy += (dy / dist) * impulse;
-            damageBoss(damage, false);
-        }
+    const burstCount = isOverload ? 36 : 16;
+    for (let i = 0; i < burstCount; i++) {
+        const ang = (Math.PI * 2 * i) / burstCount + Math.random() * 0.2;
+        const spd = (isOverload ? 280 : 160) + Math.random() * 240;
+        spawnParticle(
+            p.x, p.y,
+            Math.cos(ang) * spd,
+            Math.sin(ang) * spd,
+            isOverload ? (i % 2 === 0 ? pal.neonMagenta : pal.slagGold) : pal.cyan,
+            isOverload ? 0.55 : 0.32,
+            isOverload ? 5 : 3
+        );
     }
 
-    // Dump all heat
+    if (isOverload) {
+        triggerShake(0.32, 13);
+        spawnFloatingText(p.x, p.y - 34, 'OVERLOAD NOVA!', pal.slagGold);
+    } else if (p.heat > 15) {
+        spawnFloatingText(p.x, p.y - 26, 'VENT DASH', pal.cyan);
+    }
+
     p.heat = 0;
+    sfx.dash(isOverload);
 }
 
 /**
  * ============================================================================
- *  ENEMY SPAWNING & HAZARD SCORING
+ *  ENEMY & BOSS SPAWNING
  * ============================================================================
  */
 function spawnEnemy() {
-    // Spawn along outer foundry perimeter bays away from the player
-    let sx = 0;
-    let sy = 0;
-    for (let attempt = 0; attempt < 8; attempt++) {
-        const edge = Math.floor(Math.random() * 4);
-        if (edge === 0) {
-            sx = (Math.random() * 2 - 1) * (state.halfW - 60);
-            sy = -state.halfH + 45;
-        } else if (edge === 1) {
-            sx = (Math.random() * 2 - 1) * (state.halfW - 60);
-            sy = state.halfH - 45;
-        } else if (edge === 2) {
-            sx = -state.halfW + 45;
-            sy = (Math.random() * 2 - 1) * (state.halfH - 60);
-        } else {
-            sx = state.halfW - 45;
-            sy = (Math.random() * 2 - 1) * (state.halfH - 60);
-        }
-        if (Math.hypot(sx - state.player.x, sy - state.player.y) > 260) break;
-    }
+    const pal = getPalette();
+    const diffCfg = DIFFICULTY_MODES[selectedDifficulty] || DIFFICULTY_MODES.medium;
+    const p = state.player;
 
-    const diffSpec = DIFFICULTY_MODES[state.selectedDifficulty] || DIFFICULTY_MODES.medium;
-    const cb = COLORBLIND_PROFILES[userSettings.colorblind] || COLORBLIND_PROFILES.none;
-    const diffMult = diffSpec.enemyStatMult;
-    const waveIdx = state.wave - 1;
-    const speedScale = (1 + waveIdx * CONFIG.WAVE_ENEMY_SPEED_SCALE) * (0.85 + diffMult * 0.15);
-    const massScale = (1 + waveIdx * CONFIG.WAVE_ENEMY_MASS_SCALE) * (0.85 + diffMult * 0.15);
-    const hpScale = (1 + waveIdx * CONFIG.WAVE_ENEMY_HP_SCALE) * diffMult;
+    let x = 0;
+    let y = 0;
+    for (let attempt = 0; attempt < 15; attempt++) {
+        const edge = Math.floor(Math.random() * 4);
+        const margin = 55;
+        if (edge === 0) {
+            x = (Math.random() * 2 - 1) * (CONFIG.ARENA_HALF_W - margin);
+            y = -CONFIG.ARENA_HALF_H + margin;
+        } else if (edge === 1) {
+            x = (Math.random() * 2 - 1) * (CONFIG.ARENA_HALF_W - margin);
+            y = CONFIG.ARENA_HALF_H - margin;
+        } else if (edge === 2) {
+            x = -CONFIG.ARENA_HALF_W + margin;
+            y = (Math.random() * 2 - 1) * (CONFIG.ARENA_HALF_H - margin);
+        } else {
+            x = CONFIG.ARENA_HALF_W - margin;
+            y = (Math.random() * 2 - 1) * (CONFIG.ARENA_HALF_H - margin);
+        }
+        if (Math.hypot(x - p.x, y - p.y) > 360) break;
+    }
 
     const roll = Math.random();
     let type = 'scrapper';
-    let radius = 16;
-    let speed = 138 * speedScale;
-    let mass = 1.0 * massScale;
-    let hp = Math.round(32 * hpScale);
-    let color = cb.scrapper;
-    let preferredRange = 250;
-    let fireInterval = 2.15;
+    if (state.wave >= 2 && roll > 0.72) type = 'crusher';
+    else if (state.wave >= 3 && roll < 0.28) type = 'skitter';
 
-    if (state.wave >= 2 && roll > 0.72) {
-        type = 'crusher';
-        radius = 24;
-        speed = 96 * speedScale;
-        mass = 2.1 * massScale;
-        hp = Math.round(78 * hpScale);
-        color = cb.crusher;
-        preferredRange = 330;
-        fireInterval = 2.95;
-    } else if (state.wave >= 3 && roll < 0.26) {
-        type = 'skitter';
-        radius = 13;
-        speed = 195 * speedScale;
-        mass = 0.75 * massScale;
-        hp = Math.round(22 * hpScale);
-        color = cb.skitter;
-        preferredRange = 210;
-        fireInterval = 1.65;
-    }
+    const wIdx = state.wave - 1;
+    const speedScale = (1 + wIdx * CONFIG.WAVE_ENEMY_SPEED_SCALE) * diffCfg.enemyStatMult;
+    const massScale  = (1 + wIdx * CONFIG.WAVE_ENEMY_MASS_SCALE) * diffCfg.enemyStatMult;
+    const hpScale    = (1 + wIdx * CONFIG.WAVE_ENEMY_HP_SCALE) * diffCfg.enemyStatMult;
+
+    const specs = {
+        scrapper: {
+            radius: 16,
+            speed: 155 * speedScale,
+            mass: 1.0 * massScale,
+            hp: Math.round(45 * hpScale),
+            color: pal.scrapper,
+            score: 120,
+            preferredRange: 270,
+            fireInterval: Math.max(1.25, 2.35 - wIdx * 0.08)
+        },
+        crusher: {
+            radius: 25,
+            speed: 102 * speedScale,
+            mass: 2.25 * massScale,
+            hp: Math.round(115 * hpScale),
+            color: pal.crusher,
+            score: 260,
+            preferredRange: 340,
+            fireInterval: Math.max(1.85, 3.10 - wIdx * 0.08)
+        },
+        skitter: {
+            radius: 13,
+            speed: 225 * speedScale,
+            mass: 0.72 * massScale,
+            hp: Math.round(30 * hpScale),
+            color: pal.skitter,
+            score: 150,
+            preferredRange: 210,
+            fireInterval: Math.max(1.05, 1.95 - wIdx * 0.07)
+        }
+    }[type];
 
     state.enemies.push({
         type,
-        x: sx,
-        y: sy,
+        isBoss: false,
+        x,
+        y,
         vx: 0,
         vy: 0,
-        radius,
-        speed,
-        mass,
-        hp,
-        maxHp: hp,
-        color,
-        stunTimer: 0,
-        preferredRange,
-        fireCooldown: 0.9 + Math.random() * fireInterval,
-        fireInterval
+        radius: specs.radius,
+        speed: specs.speed,
+        mass: specs.mass,
+        hp: specs.hp,
+        maxHp: specs.hp,
+        color: specs.color,
+        scoreValue: specs.score,
+        preferredRange: specs.preferredRange,
+        fireCooldown: 0.9 + Math.random() * 1.1,
+        fireInterval: specs.fireInterval,
+        strafeDir: Math.random() < 0.5 ? 1 : -1,
+        lastHitByPlayer: 0,
+        flashTime: 0,
+        angle: 0
     });
 }
 
-function registerEnemyKill(enemy, hazardType) {
-    const isHazard = hazardType !== 'BLASTER';
-    if (isHazard) {
-        state.totalHazardKills++;
-    }
-    state.enemiesKilledThisWave++;
+function fireEnemyWeapon(e, p) {
+    const pal = getPalette();
+    const ang = Math.atan2(p.y - e.y, p.x - e.x);
+    sfx.enemyShoot(e.type);
 
-    // Every kill adds +2 seconds to the Meltdown Clock
-    state.meltdownTimer += CONFIG.TIME_PER_KILL;
-
-    // Lifesteal module heals +1 / +2 / +3 HP per kill
-    let lifestealTag = '';
-    if (state.player && state.player.lifesteal > 0) {
-        const healAmt = state.player.lifesteal;
-        state.player.hp = Math.min(state.player.maxHp, state.player.hp + healAmt);
-        lifestealTag = ` +${healAmt}HP`;
-    }
-
-    const basePts = enemy.type === 'crusher' ? 250 : 120;
-    const hazardMult = isHazard ? 2.0 : 1.0;
-    const pts = Math.round(basePts * hazardMult * state.combo);
-
-    state.score += pts;
-    state.combo = Math.min(8.0, +(state.combo + 0.25).toFixed(2));
-    state.comboTimer = 4.0;
-    state.screenShake = Math.max(state.screenShake, isHazard ? 9 : 4);
-
-    if (isHazard) {
-        sound.playHazardKill();
-        spawnParticles(enemy.x, enemy.y, 26, COLORS.slagGold, 300);
-        spawnFloatingText(enemy.x, enemy.y - 10, `${hazardType} +${pts} (+2s${lifestealTag})`, COLORS.slagGold, 15);
-    } else {
-        sound.playHit();
-        spawnParticles(enemy.x, enemy.y, 16, enemy.color, 210);
-        spawnFloatingText(enemy.x, enemy.y - 10, `+${pts} (+2s${lifestealTag})`, '#ffffff', 13);
-    }
-}
-
-function damageBoss(amount, isHazard = false) {
-    const b = state.boss;
-    if (!b) return;
-
-    b.hp -= amount;
-    state.screenShake = Math.max(state.screenShake, isHazard ? 14 : 5);
-
-    if (isHazard) {
-        sound.playHazardKill();
-        spawnParticles(b.x, b.y, 32, COLORS.slagGold, 340);
-        spawnFloatingText(b.x, b.y - 36, `HAZARD BREACH -${Math.round(amount)}!`, COLORS.slagGold, 18);
-    } else {
-        sound.playHit();
-        spawnParticles(b.x, b.y, 10, COLORS.neonMagenta, 200);
-    }
-
-    const pct = Math.max(0, Math.round((b.hp / b.maxHp) * 100));
-    bossHpTextEl.textContent = `${pct}%`;
-    bossBarEl.style.width = `${pct}%`;
-
-    if (b.hp <= 0) {
-        state.score += 5000;
-        state.totalHazardKills++;
-        state.meltdownTimer += CONFIG.TIME_PER_KILL;
-        if (state.player && state.player.lifesteal > 0) {
-            state.player.hp = Math.min(state.player.maxHp, state.player.hp + state.player.lifesteal);
+    if (e.type === 'scrapper') {
+        state.enemyProjectiles.push({
+            x: e.x + Math.cos(ang) * (e.radius + 6),
+            y: e.y + Math.sin(ang) * (e.radius + 6),
+            vx: Math.cos(ang) * 340,
+            vy: Math.sin(ang) * 340,
+            radius: 5.5,
+            damage: 11,
+            color: e.color,
+            life: 2.6
+        });
+    } else if (e.type === 'skitter') {
+        for (const spread of [-0.14, 0.14]) {
+            const shotAng = ang + spread;
+            state.enemyProjectiles.push({
+                x: e.x + Math.cos(shotAng) * (e.radius + 5),
+                y: e.y + Math.sin(shotAng) * (e.radius + 5),
+                vx: Math.cos(shotAng) * 430,
+                vy: Math.sin(shotAng) * 430,
+                radius: 4.5,
+                damage: 8,
+                color: pal.cyan,
+                life: 2.1
+            });
         }
-        spawnShockwave(b.x, b.y, 420, COLORS.neonMagenta, 8);
-        spawnParticles(b.x, b.y, 85, COLORS.slagGold, 480);
-        sound.playVent(true);
-        state.boss = null;
-        bossHud.classList.add('hidden');
-        endGame(true, 'You defeated the OMEGA WARDEN and stabilized the Iron Ring reactor!');
-    }
-}
-
-function damagePlayer(amount, sourceLabel) {
-    const p = state.player;
-    if (!p || p.invulnTimer > 0) return;
-
-    p.hp = Math.max(0, p.hp - amount);
-    p.invulnTimer = 0.55;
-    state.combo = 1.0;
-    state.screenShake = Math.max(state.screenShake, 12);
-    sound.playHit();
-    spawnParticles(p.x, p.y, 18, COLORS.dangerRed, 240);
-    spawnFloatingText(p.x, p.y - 24, `-${amount} ARMOR`, COLORS.dangerRed, 15);
-
-    if (p.hp <= 0) {
-        endGame(false, sourceLabel);
-    }
-}
-
-/**
- * ============================================================================
- *  PARTICLES & FLOATING TEXT HELPERS
- * ============================================================================
- */
-function spawnParticles(x, y, count, color, maxSpeed) {
-    for (let i = 0; i < count; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const spd = 40 + Math.random() * maxSpeed;
-        state.particles.push({
-            x,
-            y,
-            vx: Math.cos(a) * spd,
-            vy: Math.sin(a) * spd,
-            life: 0.3 + Math.random() * 0.45,
-            maxLife: 0.75,
-            size: 2 + Math.random() * 4,
-            color
+    } else if (e.type === 'crusher') {
+        state.enemyProjectiles.push({
+            x: e.x + Math.cos(ang) * (e.radius + 8),
+            y: e.y + Math.sin(ang) * (e.radius + 8),
+            vx: Math.cos(ang) * 265,
+            vy: Math.sin(ang) * 265,
+            radius: 9,
+            damage: 18,
+            color: pal.slagGold,
+            life: 3.2
         });
     }
 }
 
-function spawnShockwave(x, y, maxRadius, color, lineWidth = 4) {
-    state.shockwaves.push({
-        x,
-        y,
-        radius: 14,
-        maxRadius,
-        life: 0.34,
-        maxLife: 0.34,
-        color,
-        lineWidth
-    });
+function spawnOmegaBoss() {
+    const pal = getPalette();
+    const diffCfg = DIFFICULTY_MODES[selectedDifficulty] || DIFFICULTY_MODES.medium;
+    state.bossActive = true;
+    state.bossSpawnedThisWave = true;
+
+    const bossHp = Math.round(1450 * diffCfg.enemyStatMult);
+    const boss = {
+        type: 'omega_warden',
+        isBoss: true,
+        x: 0,
+        y: -460,
+        vx: 0,
+        vy: 0,
+        radius: 46,
+        speed: 138 * diffCfg.enemyStatMult,
+        mass: 3.6 * diffCfg.enemyStatMult,
+        hp: bossHp,
+        maxHp: bossHp,
+        color: pal.neonMagenta,
+        scoreValue: 5000,
+        lastHitByPlayer: 0,
+        flashTime: 0,
+        angle: Math.PI / 2,
+        attackTimer: 2.2,
+        chargeTimer: 4.5,
+        hazardCooldown: 0
+    };
+
+    state.enemies.push(boss);
+    document.getElementById('boss-hud').classList.remove('hidden');
+    updateBossHUD(boss);
+    sfx.bossAlert();
+    triggerShake(0.45, 14);
+    spawnFloatingText(0, -390, 'BOSS: OMEGA WARDEN AWAKENED!', pal.neonMagenta);
 }
 
-function spawnFloatingText(x, y, text, color, size = 14) {
+function updateBossHUD(boss) {
+    if (!boss) return;
+    const pct = Math.max(0, Math.min(100, (boss.hp / boss.maxHp) * 100));
+    document.getElementById('boss-bar').style.width = `${pct}%`;
+    document.getElementById('boss-hp-text').textContent = `${Math.ceil(Math.max(0, boss.hp))} / ${boss.maxHp}`;
+}
+
+/**
+ * ============================================================================
+ *  HELPERS: PARTICLES, FLOATING TEXT, SHAKE & LINE DISTANCE
+ * ============================================================================
+ */
+function spawnParticle(x, y, vx, vy, color, life, size) {
+    state.particles.push({ x, y, vx, vy, color, life, maxLife: life, size });
+}
+
+function spawnFloatingText(x, y, text, color) {
     if (!userSettings.showPopups) return;
-    state.floatingTexts.push({
-        x,
-        y,
-        text,
-        color,
-        size,
-        life: 1.05
-    });
+    state.floatingTexts.push({ x, y, text, color, life: 1.05, vy: -42 });
 }
 
-/**
- * ============================================================================
- *  GEOMETRY & HAZARD COLLISION HELPERS
- * ============================================================================
- */
+function triggerShake(duration, intensity) {
+    if (!userSettings.screenShake) return;
+    state.shakeTime = Math.max(state.shakeTime, duration);
+    state.shakeIntensity = Math.max(state.shakeIntensity, intensity);
+}
+
 function distToSegment(px, py, x1, y1, x2, y2) {
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const lenSq = dx * dx + dy * dy;
-    if (lenSq === 0) return Math.hypot(px - x1, py - y1);
-    let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+    const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+    if (l2 === 0) return Math.hypot(px - x1, py - y1);
+    let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
     t = Math.max(0, Math.min(1, t));
-    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
 }
 
-function resolvePillarCollisions(entity) {
-    for (const pil of state.pillars) {
-        const dx = entity.x - pil.x;
-        const dy = entity.y - pil.y;
-        const dist = Math.hypot(dx, dy);
-        const minDist = entity.radius + pil.radius;
-        if (dist < minDist && dist > 0.001) {
-            const nx = dx / dist;
-            const ny = dy / dist;
-            entity.x = pil.x + nx * minDist;
-            entity.y = pil.y + ny * minDist;
-            const dot = entity.vx * nx + entity.vy * ny;
-            if (dot < 0) {
-                entity.vx -= 1.35 * dot * nx;
-                entity.vy -= 1.35 * dot * ny;
-            }
+function findNearestEnemy(px, py) {
+    let nearest = null;
+    let minD = Infinity;
+    for (const e of state.enemies) {
+        const d = Math.hypot(e.x - px, e.y - py);
+        if (d < minD) {
+            minD = d;
+            nearest = e;
         }
     }
-}
-
-function checkSlagPit(x, y, radius) {
-    for (const pit of state.slagPits) {
-        if (Math.hypot(x - pit.x, y - pit.y) < pit.radius - radius * 0.25) {
-            return true;
-        }
-    }
-    return false;
-}
-
-function checkPlasmaCutterHit(x, y, radius) {
-    for (const c of state.cutters) {
-        const x1 = c.cx + Math.cos(c.angle) * c.innerR;
-        const y1 = c.cy + Math.sin(c.angle) * c.innerR;
-        const x2 = c.cx + Math.cos(c.angle) * c.outerR;
-        const y2 = c.cy + Math.sin(c.angle) * c.outerR;
-        if (distToSegment(x, y, x1, y1, x2, y2) < radius + 5) {
-            return c;
-        }
-    }
-    return null;
+    return nearest;
 }
 
 /**
  * ============================================================================
- *  MAIN SIMULATION STEP & CAMERA TRACKING
+ *  MAIN SIMULATION UPDATE LOOP
  * ============================================================================
  */
-function updateCamera(dt) {
-    const p = state.player;
-    if (!p) return;
-
-    // Smoothly interpolate camera zoom level
-    state.zoom += (state.targetZoom - state.zoom) * Math.min(1, dt * 10);
-
-    // Smoothly track player across the large foundry, accounting for current zoom
-    const halfViewW = (state.width * 0.5) / state.zoom;
-    const halfViewH = (state.height * 0.5) / state.zoom;
-    const pad = 90;
-
-    let targetX = p.x;
-    let targetY = p.y;
-
-    if (state.halfW + pad > halfViewW) {
-        const maxCamX = state.halfW + pad - halfViewW;
-        targetX = Math.max(-maxCamX, Math.min(maxCamX, targetX));
-    } else {
-        targetX = 0;
-    }
-
-    if (state.halfH + pad > halfViewH) {
-        const maxCamY = state.halfH + pad - halfViewH;
-        targetY = Math.max(-maxCamY, Math.min(maxCamY, targetY));
-    } else {
-        targetY = 0;
-    }
-
-    state.camX += (targetX - state.camX) * Math.min(1, dt * 8);
-    state.camY += (targetY - state.camY) * Math.min(1, dt * 8);
-}
-
 function update(dt) {
     if (!state.running || state.pausedForUpgrade || state.pausedForSettings || state.pausedForControls) return;
 
+    const pal = getPalette();
     state.time += dt;
-    state.meltdownTimer -= dt;
-    state.screenShake = Math.max(0, state.screenShake - dt * 28);
+    state.cutterAngle += dt * (1.25 + state.wave * 0.08);
+    state.timeLeft -= dt;
+
+    if (state.timeLeft <= 0) {
+        state.timeLeft = 0;
+        endGame(false, 'REACTOR CORE MELTDOWN — The asteroid foundry vaporized.');
+        return;
+    }
 
     if (state.comboTimer > 0) {
         state.comboTimer -= dt;
         if (state.comboTimer <= 0) state.combo = 1.0;
     }
 
-    if (state.meltdownTimer <= 0) {
-        state.meltdownTimer = 0;
-        endGame(false, 'The asteroid plasma core melted down before you stabilized Level 10.');
-        return;
-    }
+    if (state.shakeTime > 0) state.shakeTime -= dt;
 
-    // Rotate plasma cutter beams
-    for (const c of state.cutters) {
-        c.angle += c.speed * dt;
-    }
-
-    // --- Update Player ---
+    // 1. Update Player
     const p = state.player;
     p.fireTimer = Math.max(0, p.fireTimer - dt);
-    p.dashTimer = Math.max(0, p.dashTimer - dt);
-    p.dashActiveTimer = Math.max(0, p.dashActiveTimer - dt);
-    p.invulnTimer = Math.max(0, p.invulnTimer - dt);
+    p.dashCooldown = Math.max(0, p.dashCooldown - dt);
+    p.dashActiveTime = Math.max(0, p.dashActiveTime - dt);
+    p.invulnTime = Math.max(0, p.invulnTime - dt);
 
-    // Passive heat cooling
-    p.heat = Math.max(0, p.heat - CONFIG.PASSIVE_COOL_RATE * p.coolRateMult * dt);
-
-    // Overheat warning pulse if sitting at 100% heat
-    if (p.heat >= 100) {
-        state.overheatTickTimer += dt;
-        if (state.overheatTickTimer >= 0.85) {
-            state.overheatTickTimer = 0;
-            spawnParticles(p.x, p.y, 6, COLORS.slagOrange, 110);
+    // Thermal Overheat Burn: Lose 1% of Max HP per second while at 100% Heat
+    if (p.heat >= CONFIG.OVERLOAD_THRESHOLD - 0.5) {
+        p.heat = CONFIG.OVERLOAD_THRESHOLD;
+        p.hp = Math.max(0, p.hp - (p.maxHp * CONFIG.MAX_HEAT_HP_DRAIN_RATE) * dt);
+        if (Math.random() < dt * 14) {
+            spawnParticle(
+                p.x + (Math.random() - 0.5) * p.radius,
+                p.y + (Math.random() - 0.5) * p.radius,
+                (Math.random() - 0.5) * 90,
+                -40 - Math.random() * 60,
+                pal.slagOrange,
+                0.35,
+                3
+            );
+        }
+        if (p.hp <= 0) {
+            endGame(false, 'THERMAL MELTDOWN — Sustained 100% Core Heat melted your hull.');
+            return;
         }
     } else {
-        state.overheatTickTimer = 0;
+        p.heat = Math.max(0, p.heat - (CONFIG.PASSIVE_COOL_RATE * p.coolRateMult) * dt);
     }
 
-    // Directional input
     let ix = 0;
     let iy = 0;
     if (keys['KeyW'] || keys['ArrowUp']) iy -= 1;
     if (keys['KeyS'] || keys['ArrowDown']) iy += 1;
     if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
     if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+
     if (touchInput.active) {
-        ix = touchInput.dx;
-        iy = touchInput.dy;
+        ix = touchInput.x;
+        iy = touchInput.y;
     }
 
     const inputLen = Math.hypot(ix, iy);
     if (inputLen > 0.01) {
         ix /= Math.max(1, inputLen);
         iy /= Math.max(1, inputLen);
-        const moveSpd = CONFIG.PLAYER_SPEED * p.speedMult;
-        p.vx += ix * moveSpd * 7.5 * dt;
-        p.vy += iy * moveSpd * 7.5 * dt;
-        p.angle = Math.atan2(iy, ix);
-    } else if (userSettings.autoAim) {
-        const nearest = findNearestThreat(p.x, p.y);
-        if (nearest) {
-            p.angle = Math.atan2(nearest.y - p.y, nearest.x - p.x);
+
+        if (p.dashActiveTime <= 0) {
+            p.vx += ix * (CONFIG.PLAYER_SPEED * p.speedMult) * 6.5 * dt;
+            p.vy += iy * (CONFIG.PLAYER_SPEED * p.speedMult) * 6.5 * dt;
         }
     }
 
-    p.vx *= Math.pow(CONFIG.PLAYER_FRICTION, dt * 60);
-    p.vy *= Math.pow(CONFIG.PLAYER_FRICTION, dt * 60);
+    // Continuous Auto-Aim Lock onto the nearest enemy (even while moving/strafing)
+    state.lockedTarget = null;
+    if (userSettings.autoAim && state.enemies.length > 0) {
+        const nearest = findNearestEnemy(p.x, p.y);
+        if (nearest) {
+            state.lockedTarget = nearest;
+            p.aimAngle = Math.atan2(nearest.y - p.y, nearest.x - p.x);
+        }
+    } else if (inputLen > 0.01) {
+        p.aimAngle = Math.atan2(iy, ix);
+    }
+
+    const damping = Math.pow(CONFIG.PLAYER_FRICTION, dt * 60);
+    p.vx *= damping;
+    p.vy *= damping;
     p.x += p.vx * dt;
     p.y += p.vy * dt;
 
-    resolvePillarCollisions(p);
-    updateCamera(dt);
-
-    // Player environmental hazard checks
-    if (Math.abs(p.x) > state.halfW || Math.abs(p.y) > state.halfH) {
-        endGame(false, 'Your rig plunged off the foundry catwalk into the asteroid abyss.');
-        return;
-    }
-
-    if (checkSlagPit(p.x, p.y, p.radius)) {
-        endGame(false, 'Your rig fell into an open molten slag smelter pit.');
-        return;
-    }
-
-    const hitCutter = checkPlasmaCutterHit(p.x, p.y, p.radius);
-    if (hitCutter && p.dashActiveTimer <= 0) {
-        damagePlayer(18, 'Sliced apart by an active plasma cutter beam.');
-        const pushAngle = hitCutter.angle + Math.PI / 2;
-        p.vx += Math.cos(pushAngle) * 340;
-        p.vy += Math.sin(pushAngle) * 340;
-        if (!state.running) return;
-    }
-
-    // --- Wave Spawning & Progression ---
-    if (state.enemiesToSpawn > 0) {
-        state.spawnTimer -= dt;
-        if (state.spawnTimer <= 0) {
-            spawnEnemy();
-            state.enemiesToSpawn--;
-            state.spawnTimer = Math.max(
-                CONFIG.MIN_SPAWN_INTERVAL,
-                CONFIG.BASE_SPAWN_INTERVAL - state.wave * 0.11
-            );
+    // Resolve Player vs Structural Pillars
+    for (const pil of ARENA_PILLARS) {
+        const dx = p.x - pil.x;
+        const dy = p.y - pil.y;
+        const d = Math.hypot(dx, dy);
+        const minDist = p.radius + pil.r;
+        if (d < minDist && d > 0.001) {
+            const nx = dx / d;
+            const ny = dy / d;
+            p.x = pil.x + nx * minDist;
+            p.y = pil.y + ny * minDist;
         }
-    } else if (state.enemies.length === 0) {
-        if (state.wave === CONFIG.TOTAL_WAVES && !state.bossSpawned) {
-            spawnWave10Boss();
-        } else if (state.wave < CONFIG.TOTAL_WAVES) {
-            openUpgradeDraft();
+    }
+
+    // Check Player vs Smelter Pits
+    for (const pit of SMELTER_PITS) {
+        if (Math.hypot(p.x - pit.x, p.y - pit.y) < pit.r - p.radius * 0.45) {
+            endGame(false, 'FALLEN INTO MOLTEN SLAG — Your rig sank into the smelter pit.');
             return;
         }
     }
 
-    // --- Update Projectiles ---
+    // Check Player vs Outer Foundry Catwalk Drop-off
+    if (Math.abs(p.x) > CONFIG.ARENA_HALF_W + 6 || Math.abs(p.y) > CONFIG.ARENA_HALF_H + 6) {
+        endGame(false, 'BREACHED FOUNDRY DECK — You plunged off the asteroid platform.');
+        return;
+    }
+
+    // Check Player vs Plasma Cutters
+    if (p.invulnTime <= 0) {
+        for (const cut of PLASMA_CUTTERS) {
+            const ang = state.cutterAngle * cut.speedMult + cut.phase;
+            const bx1 = cut.cx + Math.cos(ang) * cut.innerR;
+            const by1 = cut.cy + Math.sin(ang) * cut.innerR;
+            const bx2 = cut.cx + Math.cos(ang) * cut.outerR;
+            const by2 = cut.cy + Math.sin(ang) * cut.outerR;
+
+            if (distToSegment(p.x, p.y, bx1, by1, bx2, by2) < p.radius + 4) {
+                damagePlayer(22, 'PLASMA BEAM BURN!');
+                const pushAng = ang + Math.PI / 2;
+                p.vx += Math.cos(pushAng) * 380;
+                p.vy += Math.sin(pushAng) * 380;
+                break;
+            }
+        }
+    }
+
+    // Smooth Camera Follow
+    state.camera.x += (p.x - state.camera.x) * Math.min(1, dt * 7.5);
+    state.camera.y += (p.y - state.camera.y) * Math.min(1, dt * 7.5);
+
+    if (keys['Space']) {
+        fireScrapCannon();
+    }
+
+    // 2. Spawn Enemies & Wave 10 Boss
+    if (state.enemiesToSpawn > 0) {
+        state.spawnTimer -= dt;
+        if (state.spawnTimer <= 0 && state.enemies.length < 28) {
+            spawnEnemy();
+            state.enemiesToSpawn--;
+            state.spawnTimer = Math.max(
+                CONFIG.MIN_SPAWN_INTERVAL,
+                CONFIG.BASE_SPAWN_INTERVAL - state.wave * 0.13
+            );
+        }
+    } else if (state.enemies.length === 0) {
+        if (state.wave === CONFIG.TOTAL_WAVES && !state.bossSpawnedThisWave) {
+            spawnOmegaBoss();
+        } else if (state.wave < CONFIG.TOTAL_WAVES) {
+            triggerWaveUpgradeDraft();
+            return;
+        } else {
+            endGame(true, 'OMEGA WARDEN SCRAPPED — Asteroid Foundry stabilized!');
+            return;
+        }
+    }
+
+    // 3. Update Player Projectiles
     for (let i = state.projectiles.length - 1; i >= 0; i--) {
         const proj = state.projectiles[i];
         proj.x += proj.vx * dt;
         proj.y += proj.vy * dt;
         proj.life -= dt;
 
-        let removeProj = proj.life <= 0 ||
-            Math.abs(proj.x) > state.halfW + 40 ||
-            Math.abs(proj.y) > state.halfH + 40;
+        let hitSomething = false;
 
-        // Pillar block check
-        if (!removeProj) {
-            for (const pil of state.pillars) {
-                if (Math.hypot(proj.x - pil.x, proj.y - pil.y) < pil.radius + proj.radius) {
-                    spawnParticles(proj.x, proj.y, 6, COLORS.neonMagenta, 130);
-                    removeProj = true;
-                    break;
+        for (const pil of ARENA_PILLARS) {
+            if (Math.hypot(proj.x - pil.x, proj.y - pil.y) < pil.r + proj.radius) {
+                hitSomething = true;
+                for (let k = 0; k < 6; k++) {
+                    spawnParticle(proj.x, proj.y, (Math.random() - 0.5) * 260, (Math.random() - 0.5) * 260, pal.cyan, 0.2, 2.5);
                 }
+                break;
             }
         }
 
-        if (!removeProj && proj.fromBoss) {
-            if (Math.hypot(proj.x - p.x, proj.y - p.y) < proj.radius + p.radius) {
-                damagePlayer(proj.damage, proj.killReason || 'Blasted by enemy ranged fire.');
-                removeProj = true;
-            }
-        } else if (!removeProj && !proj.fromBoss) {
-            // Check enemy hits
-            for (let j = state.enemies.length - 1; j >= 0; j--) {
-                const e = state.enemies[j];
-                const dist = Math.hypot(proj.x - e.x, proj.y - e.y);
-                if (dist < proj.radius + e.radius) {
-                    const spd = Math.hypot(proj.vx, proj.vy) || 1;
-                    const nx = proj.vx / spd;
-                    const ny = proj.vy / spd;
+        if (!hitSomething) {
+            for (const e of state.enemies) {
+                const dx = e.x - proj.x;
+                const dy = e.y - proj.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist < e.radius + proj.radius) {
+                    const pSpd = Math.hypot(proj.vx, proj.vy) || 1;
+                    const nx = proj.vx / pSpd;
+                    const ny = proj.vy / pSpd;
 
                     e.vx += (nx * proj.knockback) / e.mass;
                     e.vy += (ny * proj.knockback) / e.mass;
                     e.hp -= proj.damage;
-                    e.stunTimer = 0.16;
+                    e.lastHitByPlayer = 3.0;
+                    e.flashTime = 0.12;
+                    hitSomething = true;
 
-                    sound.playHit();
-                    spawnParticles(proj.x, proj.y, 12, COLORS.arcCyan, 200);
-                    removeProj = true;
+                    if (e.isBoss) updateBossHUD(e);
+                    triggerShake(0.08, 4.5);
 
-                    if (e.hp <= 0) {
-                        registerEnemyKill(e, 'BLASTER');
-                        state.enemies.splice(j, 1);
+                    for (let k = 0; k < 10; k++) {
+                        spawnParticle(
+                            proj.x, proj.y,
+                            (Math.random() - 0.5) * 340 + nx * 120,
+                            (Math.random() - 0.5) * 340 + ny * 120,
+                            pal.neonMagenta,
+                            0.28,
+                            3
+                        );
                     }
                     break;
                 }
             }
-
-            // Check Wave 10 Boss hit
-            if (!removeProj && state.boss) {
-                const b = state.boss;
-                if (Math.hypot(proj.x - b.x, proj.y - b.y) < proj.radius + b.radius) {
-                    const spd = Math.hypot(proj.vx, proj.vy) || 1;
-                    b.vx += ((proj.vx / spd) * proj.knockback) / b.mass;
-                    b.vy += ((proj.vy / spd) * proj.knockback) / b.mass;
-                    damageBoss(proj.damage, false);
-                    removeProj = true;
-                }
-            }
         }
 
-        if (removeProj) {
+        if (hitSomething || proj.life <= 0) {
             state.projectiles.splice(i, 1);
         }
     }
 
-    // --- Update Enemies ---
-    for (let i = state.enemies.length - 1; i >= 0; i--) {
-        const e = state.enemies[i];
-        e.stunTimer = Math.max(0, e.stunTimer - dt);
-        e.fireCooldown -= dt;
+    // 3b. Update Enemy Projectiles
+    for (let i = state.enemyProjectiles.length - 1; i >= 0; i--) {
+        const ep = state.enemyProjectiles[i];
+        ep.x += ep.vx * dt;
+        ep.y += ep.vy * dt;
+        ep.life -= dt;
 
-        const dx = p.x - e.x;
-        const dy = p.y - e.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        const aimAngle = Math.atan2(dy, dx);
+        let removeEp = ep.life <= 0;
 
-        if (e.stunTimer <= 0) {
-            // Tactical positioning: approach until reaching optimal firing range, then strafe
-            if (dist > e.preferredRange + 35) {
-                e.vx += (dx / dist) * e.speed * 5.0 * dt;
-                e.vy += (dy / dist) * e.speed * 5.0 * dt;
-            } else if (dist < e.preferredRange - 45) {
-                e.vx -= (dx / dist) * e.speed * 3.2 * dt;
-                e.vy -= (dy / dist) * e.speed * 3.2 * dt;
-            } else {
-                const strafeDir = (i % 2 === 0 ? 1 : -1);
-                e.vx += (-dy / dist) * strafeDir * e.speed * 3.4 * dt;
-                e.vy += (dx / dist) * strafeDir * e.speed * 3.4 * dt;
-            }
-
-            // Enemy-type specific ranged projectile attacks
-            if (e.fireCooldown <= 0 && dist < 680) {
-                e.fireCooldown = e.fireInterval;
-                const muzzleX = e.x + Math.cos(aimAngle) * (e.radius + 6);
-                const muzzleY = e.y + Math.sin(aimAngle) * (e.radius + 6);
-
-                if (e.type === 'crusher') {
-                    // Crusher: Heavy high-knockback cannon shell
-                    state.projectiles.push({
-                        x: muzzleX,
-                        y: muzzleY,
-                        vx: Math.cos(aimAngle) * 320,
-                        vy: Math.sin(aimAngle) * 320,
-                        radius: 9,
-                        life: 2.3,
-                        damage: 16,
-                        color: e.color,
-                        fromBoss: true,
-                        killReason: 'Shattered by a Crusher heavy siege shell.'
-                    });
-                } else if (e.type === 'skitter') {
-                    // Skitter: Fast twin plasma darts
-                    for (const offset of [-0.14, 0.14]) {
-                        const a = aimAngle + offset;
-                        state.projectiles.push({
-                            x: muzzleX,
-                            y: muzzleY,
-                            vx: Math.cos(a) * 470,
-                            vy: Math.sin(a) * 470,
-                            radius: 4.5,
-                            life: 1.6,
-                            damage: 8,
-                            color: e.color,
-                            fromBoss: true,
-                            killReason: 'Pierced by Skitter twin plasma darts.'
-                        });
-                    }
-                } else {
-                    // Scrapper: Standard slag bolt
-                    state.projectiles.push({
-                        x: muzzleX,
-                        y: muzzleY,
-                        vx: Math.cos(aimAngle) * 375,
-                        vy: Math.sin(aimAngle) * 375,
-                        radius: 6,
-                        life: 1.9,
-                        damage: 11,
-                        color: e.color,
-                        fromBoss: true,
-                        killReason: 'Gunned down by a Scrapper plasma bolt.'
-                    });
+        if (!removeEp) {
+            for (const pil of ARENA_PILLARS) {
+                if (Math.hypot(ep.x - pil.x, ep.y - pil.y) < pil.r + ep.radius) {
+                    removeEp = true;
+                    break;
                 }
             }
         }
 
-        e.vx *= Math.pow(0.89, dt * 60);
-        e.vy *= Math.pow(0.89, dt * 60);
+        if (!removeEp && p.invulnTime <= 0) {
+            if (Math.hypot(ep.x - p.x, ep.y - p.y) < p.radius + ep.radius) {
+                damagePlayer(ep.damage, `-${ep.damage} ARMOR`);
+                const ang = Math.atan2(ep.vy, ep.vx);
+                p.vx += Math.cos(ang) * 190;
+                p.vy += Math.sin(ang) * 190;
+                removeEp = true;
+            }
+        }
+
+        if (removeEp) {
+            state.enemyProjectiles.splice(i, 1);
+        }
+    }
+
+    // 4. Update Enemies & Boss AI
+    for (let i = state.enemies.length - 1; i >= 0; i--) {
+        const e = state.enemies[i];
+        e.lastHitByPlayer = Math.max(0, e.lastHitByPlayer - dt);
+        e.flashTime = Math.max(0, e.flashTime - dt);
+        if (e.hazardCooldown > 0) e.hazardCooldown -= dt;
+
+        const toPx = p.x - e.x;
+        const toPy = p.y - e.y;
+        const distToPlayer = Math.hypot(toPx, toPy) || 1;
+        e.angle = Math.atan2(toPy, toPx);
+
+        if (e.isBoss) {
+            e.attackTimer -= dt;
+            e.chargeTimer -= dt;
+
+            if (e.chargeTimer <= 0) {
+                e.chargeTimer = 4.6;
+                e.vx += (toPx / distToPlayer) * 620;
+                e.vy += (toPy / distToPlayer) * 620;
+                spawnFloatingText(e.x, e.y - 54, 'WARDEN SURGE!', pal.slagGold);
+            } else {
+                e.vx += (toPx / distToPlayer) * e.speed * 4.2 * dt;
+                e.vy += (toPy / distToPlayer) * e.speed * 4.2 * dt;
+            }
+
+            if (e.attackTimer <= 0) {
+                e.attackTimer = 2.4;
+                for (let b = -2; b <= 2; b++) {
+                    const shotAng = e.angle + b * 0.22;
+                    state.enemyProjectiles.push({
+                        x: e.x + Math.cos(shotAng) * (e.radius + 8),
+                        y: e.y + Math.sin(shotAng) * (e.radius + 8),
+                        vx: Math.cos(shotAng) * 360,
+                        vy: Math.sin(shotAng) * 360,
+                        radius: 8,
+                        damage: 16,
+                        color: pal.neonMagenta,
+                        life: 3.2
+                    });
+                }
+            }
+        } else {
+            const nx = toPx / distToPlayer;
+            const ny = toPy / distToPlayer;
+            const perpX = -ny * e.strafeDir;
+            const perpY = nx * e.strafeDir;
+
+            let moveX = 0;
+            let moveY = 0;
+            if (distToPlayer > e.preferredRange + 35) {
+                moveX = nx + perpX * 0.35;
+                moveY = ny + perpY * 0.35;
+            } else if (distToPlayer < e.preferredRange - 45) {
+                moveX = -nx * 0.75 + perpX * 0.65;
+                moveY = -ny * 0.75 + perpY * 0.65;
+            } else {
+                moveX = perpX * 0.9;
+                moveY = perpY * 0.9;
+            }
+
+            const mLen = Math.hypot(moveX, moveY) || 1;
+            e.vx += (moveX / mLen) * e.speed * 5.0 * dt;
+            e.vy += (moveY / mLen) * e.speed * 5.0 * dt;
+
+            e.fireCooldown -= dt;
+            if (e.fireCooldown <= 0 && distToPlayer < 620) {
+                e.fireCooldown = e.fireInterval;
+                fireEnemyWeapon(e, p);
+            }
+        }
+
+        for (let j = i - 1; j >= 0; j--) {
+            const o = state.enemies[j];
+            const sdx = e.x - o.x;
+            const sdy = e.y - o.y;
+            const sdist = Math.hypot(sdx, sdy);
+            const minSep = e.radius + o.radius + 4;
+            if (sdist < minSep && sdist > 0.001) {
+                const push = (minSep - sdist) * 14 * dt;
+                e.vx += (sdx / sdist) * push;
+                e.vy += (sdy / sdist) * push;
+                o.vx -= (sdx / sdist) * push;
+                o.vy -= (sdy / sdist) * push;
+            }
+        }
+
+        for (const pil of ARENA_PILLARS) {
+            const dx = e.x - pil.x;
+            const dy = e.y - pil.y;
+            const d = Math.hypot(dx, dy);
+            const minDist = e.radius + pil.r;
+            if (d < minDist && d > 0.001) {
+                const nx = dx / d;
+                const ny = dy / d;
+                e.x = pil.x + nx * minDist;
+                e.y = pil.y + ny * minDist;
+                e.vx += nx * 160;
+                e.vy += ny * 160;
+            }
+        }
+
+        e.vx *= Math.pow(0.90, dt * 60);
+        e.vy *= Math.pow(0.90, dt * 60);
         e.x += e.vx * dt;
         e.y += e.vy * dt;
 
-        resolvePillarCollisions(e);
-
-        // Enemy-to-enemy separation
-        for (let j = i - 1; j >= 0; j--) {
-            const other = state.enemies[j];
-            const dx = e.x - other.x;
-            const dy = e.y - other.y;
-            const dist = Math.hypot(dx, dy);
-            const minDist = e.radius + other.radius;
-            if (dist < minDist && dist > 0.01) {
-                const overlap = (minDist - dist) * 0.5;
-                const nx = dx / dist;
-                const ny = dy / dist;
-                e.x += nx * overlap;
-                e.y += ny * overlap;
-                other.x -= nx * overlap;
-                other.y -= ny * overlap;
+        // Hazard Checks
+        let inSmelter = false;
+        for (const pit of SMELTER_PITS) {
+            if (Math.hypot(e.x - pit.x, e.y - pit.y) < pit.r - e.radius * 0.25) {
+                inSmelter = true;
+                break;
             }
         }
 
-        // Player collision
-        const pdx = p.x - e.x;
-        const pdy = p.y - e.y;
-        const pdist = Math.hypot(pdx, pdy);
-        if (pdist < p.radius + e.radius && pdist > 0.01) {
-            const nx = pdx / pdist;
-            const ny = pdy / pdist;
-            if (p.dashActiveTimer > 0) {
-                e.vx -= nx * 720;
-                e.vy -= ny * 720;
-            } else {
-                damagePlayer(12, 'Overwhelmed by rogue scrap-bots.');
-                p.vx += nx * 280;
-                p.vy += ny * 280;
-                e.vx -= nx * 220;
-                e.vy -= ny * 220;
+        const offEdge = Math.abs(e.x) > CONFIG.ARENA_HALF_W + e.radius * 0.4 ||
+                        Math.abs(e.y) > CONFIG.ARENA_HALF_H + e.radius * 0.4;
+
+        let inBeam = false;
+        for (const cut of PLASMA_CUTTERS) {
+            const ang = state.cutterAngle * cut.speedMult + cut.phase;
+            const bx1 = cut.cx + Math.cos(ang) * cut.innerR;
+            const by1 = cut.cy + Math.sin(ang) * cut.innerR;
+            const bx2 = cut.cx + Math.cos(ang) * cut.outerR;
+            const by2 = cut.cy + Math.sin(ang) * cut.outerR;
+            if (distToSegment(e.x, e.y, bx1, by1, bx2, by2) < e.radius + 4) {
+                inBeam = true;
+                break;
             }
         }
 
-        // Hazard Checks (Rim, Molten Slag Pits, Plasma Cutters)
-        if (Math.abs(e.x) > state.halfW + e.radius * 0.5 || Math.abs(e.y) > state.halfH + e.radius * 0.5) {
-            registerEnemyKill(e, 'RIM DROP');
-            state.enemies.splice(i, 1);
-            continue;
+        if (e.isBoss) {
+            if ((inSmelter || offEdge || inBeam) && e.hazardCooldown <= 0) {
+                e.hazardCooldown = 0.85;
+                e.hp -= 240;
+                e.flashTime = 0.22;
+                updateBossHUD(e);
+                triggerShake(0.25, 11);
+                spawnFloatingText(e.x, e.y - 45, 'WARDEN HAZARD BREACH! -240', pal.slagGold);
+                const toCenter = Math.atan2(-e.y, -e.x);
+                e.vx = Math.cos(toCenter) * 320;
+                e.vy = Math.sin(toCenter) * 320;
+            }
+            if (e.hp <= 0) {
+                state.bossActive = false;
+                document.getElementById('boss-hud').classList.add('hidden');
+                destroyEnemy(i, 'WARDEN DESTROYED!', true);
+                continue;
+            }
+        } else {
+            if (inSmelter || offEdge) {
+                destroyEnemy(i, inSmelter ? 'SMELTER MELTDOWN!' : 'RING OUT!', true);
+                continue;
+            }
+            if (inBeam) {
+                destroyEnemy(i, 'PLASMA SLICED!', true);
+                continue;
+            }
+            if (e.hp <= 0) {
+                destroyEnemy(i, 'SCRAPPED!', false);
+                continue;
+            }
         }
 
-        if (checkSlagPit(e.x, e.y, e.radius * 0.5)) {
-            registerEnemyKill(e, 'SLAG MELT');
-            state.enemies.splice(i, 1);
-            continue;
-        }
-
-        if (checkPlasmaCutterHit(e.x, e.y, e.radius)) {
-            registerEnemyKill(e, 'PLASMA SLICE');
-            state.enemies.splice(i, 1);
-            continue;
+        if (distToPlayer < p.radius + e.radius && p.invulnTime <= 0) {
+            damagePlayer(e.isBoss ? 25 : 14, 'CHASSIS IMPACT!');
+            const nx = toPx / distToPlayer;
+            const ny = toPy / distToPlayer;
+            p.vx += nx * 360;
+            p.vy += ny * 360;
+            e.vx -= nx * 240;
+            e.vy -= ny * 240;
         }
     }
 
-    // --- Update Wave 10 Boss (OMEGA WARDEN) ---
-    if (state.boss) {
-        const b = state.boss;
-        const dx = p.x - b.x;
-        const dy = p.y - b.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        b.angle = Math.atan2(dy, dx);
-
-        b.attackTimer -= dt;
-        b.chargeTimer = Math.max(0, b.chargeTimer - dt);
-
-        if (b.attackTimer <= 0) {
-            // Alternate between 5-way plasma volley and siege dash
-            if (Math.random() < 0.55) {
-                b.attackTimer = 2.4;
-                for (let k = -2; k <= 2; k++) {
-                    const spread = b.angle + k * 0.22;
-                    state.projectiles.push({
-                        x: b.x + Math.cos(spread) * (b.radius + 10),
-                        y: b.y + Math.sin(spread) * (b.radius + 10),
-                        vx: Math.cos(spread) * 410,
-                        vy: Math.sin(spread) * 410,
-                        radius: 8,
-                        life: 2.2,
-                        knockback: 320,
-                        damage: 14,
-                        fromBoss: true
-                    });
-                }
-                sound.playShoot();
-            } else {
-                b.attackTimer = 2.8;
-                b.chargeTimer = 0.55;
-                b.vx += (dx / dist) * 580;
-                b.vy += (dy / dist) * 580;
-                spawnShockwave(b.x, b.y, 130, COLORS.dangerRed, 3);
-            }
-        }
-
-        const chaseMult = b.chargeTimer > 0 ? 1.5 : 1.0;
-        b.vx += (dx / dist) * b.speed * chaseMult * 4.2 * dt;
-        b.vy += (dy / dist) * b.speed * chaseMult * 4.2 * dt;
-
-        b.vx *= Math.pow(0.89, dt * 60);
-        b.vy *= Math.pow(0.89, dt * 60);
-        b.x += b.vx * dt;
-        b.y += b.vy * dt;
-
-        resolvePillarCollisions(b);
-
-        // Keep boss inside foundry perimeter
-        const wallMargin = b.radius + 8;
-        if (b.x < -state.halfW + wallMargin) { b.x = -state.halfW + wallMargin; b.vx *= -0.6; }
-        if (b.x > state.halfW - wallMargin)  { b.x = state.halfW - wallMargin;  b.vx *= -0.6; }
-        if (b.y < -state.halfH + wallMargin) { b.y = -state.halfH + wallMargin; b.vy *= -0.6; }
-        if (b.y > state.halfH - wallMargin)  { b.y = state.halfH - wallMargin;  b.vy *= -0.6; }
-
-        // Boss contact with Player
-        if (dist < b.radius + p.radius) {
-            damagePlayer(20, 'Crushed beneath the Omega Warden siege chassis.');
-            p.vx += (dx / dist) * 420;
-            p.vy += (dy / dist) * 420;
-        }
-
-        // Knocking Boss into Slag Pits or Plasma Cutters deals massive hazard damage!
-        if (checkSlagPit(b.x, b.y, b.radius * 0.45)) {
-            damageBoss(380, true);
-            const pushOut = Math.atan2(b.y, b.x);
-            b.vx = Math.cos(pushOut) * 460;
-            b.vy = Math.sin(pushOut) * 460;
-        } else if (checkPlasmaCutterHit(b.x, b.y, b.radius * 0.75)) {
-            if (b.stunTimer <= 0) {
-                b.stunTimer = 0.7;
-                damageBoss(220, true);
-            }
-        }
-        b.stunTimer = Math.max(0, b.stunTimer - dt);
-    }
-
-    // --- Update Visual Effects ---
+    // 5. Update Particles, Shockwaves & Floating Texts
     for (let i = state.particles.length - 1; i >= 0; i--) {
         const pt = state.particles[i];
         pt.x += pt.vx * dt;
         pt.y += pt.vy * dt;
-        pt.vx *= 0.94;
-        pt.vy *= 0.94;
         pt.life -= dt;
         if (pt.life <= 0) state.particles.splice(i, 1);
     }
 
     for (let i = state.shockwaves.length - 1; i >= 0; i--) {
         const sw = state.shockwaves[i];
-        sw.life -= dt;
-        const progress = 1 - Math.max(0, sw.life / sw.maxLife);
-        sw.radius = 14 + (sw.maxRadius - 14) * (1 - Math.pow(1 - progress, 3));
-        if (sw.life <= 0) state.shockwaves.splice(i, 1);
+        sw.radius += (sw.maxRadius - sw.radius) * Math.min(1, dt * 14);
+        sw.alpha -= dt * 2.4;
+        if (sw.alpha <= 0) state.shockwaves.splice(i, 1);
     }
 
     for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
         const ft = state.floatingTexts[i];
-        ft.y -= 32 * dt;
+        ft.y += ft.vy * dt;
         ft.life -= dt;
         if (ft.life <= 0) state.floatingTexts.splice(i, 1);
     }
@@ -2817,408 +3144,379 @@ function update(dt) {
     updateHUD();
 }
 
+function destroyEnemy(index, label, isHazard) {
+    const pal = getPalette();
+    const e = state.enemies[index];
+    const p = state.player;
+    const assisted = isHazard || e.lastHitByPlayer > 0;
+
+    state.timeLeft += CONFIG.TIME_PER_KILL;
+
+    let healText = '';
+    if (p && p.lifesteal > 0 && p.hp < p.maxHp) {
+        p.hp = Math.min(p.maxHp, p.hp + p.lifesteal);
+        healText = ` +${p.lifesteal}HP`;
+    }
+
+    if (assisted) {
+        state.hazardKills += isHazard ? 1 : 0;
+        state.combo = Math.min(5.0, +(state.combo + 0.25).toFixed(2));
+        state.comboTimer = 4.2;
+        const pts = Math.round(e.scoreValue * state.combo * (isHazard ? 1.5 : 1.0));
+        state.score += pts;
+        spawnFloatingText(e.x, e.y - 12, `${label} +${pts} (+2s${healText})`, isHazard ? pal.slagGold : pal.cyan);
+        if (isHazard) sfx.hazardKill();
+    } else {
+        state.score += Math.round(e.scoreValue * 0.5);
+        spawnFloatingText(e.x, e.y - 12, `+2.0s${healText}`, '#4ade80');
+    }
+
+    const burstCount = e.isBoss ? 50 : 22;
+    for (let k = 0; k < burstCount; k++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 80 + Math.random() * (e.isBoss ? 420 : 260);
+        spawnParticle(
+            e.x, e.y,
+            Math.cos(ang) * spd,
+            Math.sin(ang) * spd,
+            k % 2 === 0 ? e.color : pal.slagGold,
+            e.isBoss ? 0.85 : 0.45,
+            e.isBoss ? 6 : 4
+        );
+    }
+
+    triggerShake(e.isBoss ? 0.5 : 0.16, e.isBoss ? 15 : 6.5);
+    state.enemies.splice(index, 1);
+}
+
+function damagePlayer(amount, label) {
+    const pal = getPalette();
+    const p = state.player;
+    p.hp = Math.max(0, p.hp - amount);
+    p.invulnTime = 0.72;
+    state.combo = 1.0;
+    sfx.hit();
+    triggerShake(0.24, 10);
+    spawnFloatingText(p.x, p.y - 28, label, pal.scrapper);
+
+    if (p.hp <= 0) {
+        endGame(false, 'ARMOR DEPLETED — Hostile bots tore your rig apart.');
+    }
+}
+
+function endGame(victory, reasonText) {
+    const pal = getPalette();
+    state.running = false;
+    state.pausedForUpgrade = false;
+    state.pausedForSettings = false;
+    state.pausedForControls = false;
+    sfx.setMusicMode('lobby');
+    document.getElementById('upgrade-overlay').classList.add('hidden');
+    document.getElementById('settings-overlay').classList.add('hidden');
+    document.getElementById('controls-overlay').classList.add('hidden');
+    document.getElementById('boss-hud').classList.add('hidden');
+    document.getElementById('minimap-container')?.classList.add('hidden');
+
+    const endOverlay = document.getElementById('end-overlay');
+    const endTag = document.getElementById('end-tag');
+    const endTitle = document.getElementById('end-title');
+
+    endTag.textContent = victory ? 'REACTOR STABILIZED // VICTORY' : 'CRITICAL FAILURE';
+    endTag.style.color = victory ? pal.cyan : pal.scrapper;
+    endTitle.textContent = victory ? 'FOUNDRY SECURED' : 'RIG DESTROYED';
+    document.getElementById('end-reason').textContent = reasonText;
+    document.getElementById('final-score').textContent = state.score.toLocaleString();
+    document.getElementById('final-wave').textContent = `${state.wave} / ${CONFIG.TOTAL_WAVES}`;
+    document.getElementById('final-kills').textContent = state.hazardKills;
+
+    endOverlay.classList.remove('hidden');
+}
+
 function updateHUD() {
+    const pal = getPalette();
     const p = state.player;
     if (!p) return;
 
-    const hpPct = Math.max(0, Math.round((p.hp / p.maxHp) * 100));
-    const heatPct = Math.round(p.heat);
-
-    hudArmorText.textContent = `${Math.ceil(p.hp)} / ${p.maxHp} (${hpPct}%)`;
-    hudArmorBar.style.width = `${hpPct}%`;
+    const hpPct = Math.max(0, (p.hp / p.maxHp) * 100);
+    const armorBar = document.getElementById('armor-bar');
+    armorBar.style.width = `${hpPct}%`;
     if (hpPct <= 30) {
-        hudArmorText.style.color = '#ff2a55';
-        hudArmorBar.style.background = 'linear-gradient(90deg, #b91c1c, #ff2a55)';
+        armorBar.style.background = 'linear-gradient(90deg, #dc2626, #ef4444)';
+        armorBar.style.boxShadow = '0 0 12px rgba(239, 68, 68, 0.9)';
+    } else if (hpPct <= 60) {
+        armorBar.style.background = 'linear-gradient(90deg, #059669, #eab308)';
+        armorBar.style.boxShadow = '0 0 12px rgba(234, 179, 8, 0.8)';
     } else {
-        hudArmorText.style.color = '#34d399';
-        hudArmorBar.style.background = 'linear-gradient(90deg, #059669, #10b981, #34d399)';
+        armorBar.style.background = 'linear-gradient(90deg, #059669, #10b981, #34d399)';
+        armorBar.style.boxShadow = '0 0 12px rgba(16, 185, 129, 0.85)';
     }
+    const lsTag = p.lifesteal > 0 ? ` | +${p.lifesteal} LS` : '';
+    document.getElementById('armor-text').textContent = `${Math.ceil(p.hp)} / ${p.maxHp}${lsTag}`;
 
-    hudHeatText.textContent = heatPct >= 100 ? '100% [OVERLOAD READY!]' : `${heatPct}%`;
-    hudHeatBar.style.width = `${heatPct}%`;
-    if (heatPct >= 100) {
-        hudHeatText.style.color = '#ff3b00';
-    } else if (heatPct >= 60) {
-        hudHeatText.style.color = '#fbbf24';
+    const heatPct = Math.min(100, (p.heat / CONFIG.OVERLOAD_THRESHOLD) * 100);
+    const heatBar = document.getElementById('heat-bar');
+    heatBar.style.width = `${heatPct}%`;
+    if (heatPct >= 99) {
+        heatBar.style.background = 'linear-gradient(90deg, #ef4444, #ffae00)';
+        heatBar.style.boxShadow = '0 0 14px rgba(239, 68, 68, 0.95)';
+    } else if (heatPct >= 55) {
+        heatBar.style.background = 'linear-gradient(90deg, #f59e0b, #ef4444)';
+        heatBar.style.boxShadow = '0 0 12px rgba(245, 158, 11, 0.85)';
     } else {
-        hudHeatText.style.color = '#38bdf8';
+        heatBar.style.background = 'linear-gradient(90deg, #0284c7, #38bdf8)';
+        heatBar.style.boxShadow = '0 0 12px rgba(56, 189, 248, 0.8)';
     }
+    document.getElementById('heat-text').textContent =
+        heatPct >= 99 ? 'OVERLOAD! (-1% HP/s)' : `${Math.round(heatPct)}%`;
 
-    hudWaveText.textContent = `WAVE ${String(state.wave).padStart(2, '0')} / ${CONFIG.TOTAL_WAVES}`;
+    const mins = Math.floor(state.timeLeft / 60);
+    const secs = Math.floor(state.timeLeft % 60);
+    const timerEl = document.getElementById('core-timer');
+    timerEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    timerEl.classList.toggle('timer-danger', state.timeLeft <= 20);
 
-    const mins = Math.floor(state.meltdownTimer / 60);
-    const secs = Math.floor(state.meltdownTimer % 60);
-    hudCoreTimer.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-    if (state.meltdownTimer <= 25) {
-        hudCoreTimer.classList.add('timer-danger');
-    } else {
-        hudCoreTimer.classList.remove('timer-danger');
-    }
-
-    hudScoreText.textContent = String(state.score).padStart(5, '0');
-    hudComboText.textContent = `x${state.combo.toFixed(1)}`;
-    if (hudZoomText) {
-        hudZoomText.textContent = `${Math.round(state.targetZoom * 100)}%`;
-    }
+    document.getElementById('score-text').textContent = String(state.score).padStart(5, '0');
+    document.getElementById('combo-text').textContent = `x${state.combo.toFixed(1)}`;
+    document.getElementById('combo-text').style.color = pal.cyan;
 }
 
 /**
  * ============================================================================
- *  CANVAS RENDERING (Pure Geometric & Neon Foundry Art)
+ *  CANVAS RENDERING (CAMERA + MULTI-BAY FOUNDRY + ENEMY PROJECTILES)
  * ============================================================================
  */
 function render() {
-    ctx.fillStyle = COLORS.voidBlack;
-    ctx.fillRect(0, 0, state.width, state.height);
+    const pal = getPalette();
+
+    if (!state.running && !state.player) {
+        state.time += 0.016;
+        state.cutterAngle += 0.012;
+        state.camera.x = Math.cos(state.time * 0.25) * 180;
+        state.camera.y = Math.sin(state.time * 0.2) * 120;
+    }
+
+    ctx.fillStyle = pal.black;
+    ctx.fillRect(0, 0, width, height);
 
     ctx.save();
+    let sx = 0;
+    let sy = 0;
+    if (state.shakeTime > 0) {
+        sx = (Math.random() - 0.5) * state.shakeIntensity * 2;
+        sy = (Math.random() - 0.5) * state.shakeIntensity * 2;
+    }
 
-    // Smooth Tracking Camera + Dynamic Zoom + Screen Shake
-    const activeShake = userSettings.screenShake ? state.screenShake : 0;
-    const shakeX = (Math.random() - 0.5) * activeShake * 1.6;
-    const shakeY = (Math.random() - 0.5) * activeShake * 1.6;
-    ctx.translate(state.width * 0.5 + shakeX, state.height * 0.5 + shakeY);
-    ctx.scale(state.zoom, state.zoom);
-    ctx.translate(-state.camX, -state.camY);
+    const zoom = state.camera.zoom || CONFIG.ZOOM_DEFAULT;
+    ctx.translate(width / 2 + sx, height / 2 + sy);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-state.camera.x, -state.camera.y);
 
-    drawBackgroundAsteroidAbyss();
-    drawFoundryDeck();
-    drawSlagPits();
-    drawPlasmaCutters();
-    drawPillars();
-    drawShockwaves();
-    drawProjectiles();
-    drawEnemies();
-    if (state.boss) drawBoss();
-    if (state.player) drawPlayer();
-    drawParticles();
-    drawFloatingTexts();
-
-    ctx.restore();
-}
-
-function drawBackgroundAsteroidAbyss() {
-    const abyssGlow = ctx.createRadialGradient(0, 0, 120, 0, 0, 1300);
-    abyssGlow.addColorStop(0, 'rgba(64, 3, 107, 0.34)');
-    abyssGlow.addColorStop(0.65, 'rgba(20, 2, 34, 0.2)');
-    abyssGlow.addColorStop(1, '#000000');
-    ctx.fillStyle = abyssGlow;
+    // Outer Cosmic Void / Asteroid Trench
+    const bgGrad = ctx.createRadialGradient(0, 0, 200, 0, 0, 1400);
+    bgGrad.addColorStop(0, '#130121');
+    bgGrad.addColorStop(1, pal.black);
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(-1600, -1300, 3200, 2600);
-}
 
-function drawFoundryDeck() {
-    const hw = state.halfW;
-    const hh = state.halfH;
+    // Main Industrial Foundry Deck
+    const deckW = CONFIG.ARENA_HALF_W * 2;
+    const deckH = CONFIG.ARENA_HALF_H * 2;
+    ctx.fillStyle = '#0a0212';
+    ctx.fillRect(-CONFIG.ARENA_HALF_W, -CONFIG.ARENA_HALF_H, deckW, deckH);
 
-    // Outer Hazard Rim Warning Border
-    ctx.save();
-    ctx.fillStyle = COLORS.foundryFloor;
-    ctx.strokeStyle = COLORS.neonMagenta;
-    ctx.lineWidth = 5;
-    ctx.shadowColor = COLORS.neonMagenta;
-    ctx.shadowBlur = 24;
-    ctx.beginPath();
-    ctx.roundRect(-hw, -hh, hw * 2, hh * 2, 18);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-
-    // Clip to foundry deck for crisp industrial grid & bay markings
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(-hw, -hh, hw * 2, hh * 2, 18);
-    ctx.clip();
-
-    // Industrial Steel Floor Grid
+    // Subtle Grid Lines on Foundry Deck
     if (userSettings.showGrid) {
-        ctx.strokeStyle = COLORS.foundryGrid;
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(252, 3, 211, 0.08)';
+        ctx.lineWidth = 1;
         const step = 80;
-        for (let x = -hw; x <= hw; x += step) {
+        for (let gx = -CONFIG.ARENA_HALF_W + step; gx < CONFIG.ARENA_HALF_W; gx += step) {
             ctx.beginPath();
-            ctx.moveTo(x, -hh);
-            ctx.lineTo(x, hh);
+            ctx.moveTo(gx, -CONFIG.ARENA_HALF_H);
+            ctx.lineTo(gx, CONFIG.ARENA_HALF_H);
             ctx.stroke();
         }
-        for (let y = -hh; y <= hh; y += step) {
+        for (let gy = -CONFIG.ARENA_HALF_H + step; gy < CONFIG.ARENA_HALF_H; gy += step) {
             ctx.beginPath();
-            ctx.moveTo(-hw, y);
-            ctx.lineTo(hw, y);
+            ctx.moveTo(-CONFIG.ARENA_HALF_W, gy);
+            ctx.lineTo(CONFIG.ARENA_HALF_W, gy);
             ctx.stroke();
         }
     }
 
-    // Perimeter Danger Hazard Striping
-    ctx.strokeStyle = 'rgba(252, 3, 211, 0.22)';
-    ctx.lineWidth = 18;
-    ctx.strokeRect(-hw + 12, -hh + 12, hw * 2 - 24, hh * 2 - 24);
+    // Outer Catwalk Hazard Perimeter
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = pal.neonMagenta;
+    ctx.shadowColor = pal.neonMagenta;
+    ctx.shadowBlur = 18;
+    ctx.strokeRect(-CONFIG.ARENA_HALF_W, -CONFIG.ARENA_HALF_H, deckW, deckH);
+    ctx.shadowBlur = 0;
 
-    // Bay Ring Markings
-    ctx.strokeStyle = 'rgba(252, 3, 211, 0.14)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 0, 310, 0, Math.PI * 2);
-    ctx.stroke();
+    // Molten Slag Smelter Pits
+    for (const pit of SMELTER_PITS) {
+        const pulse = 1 + Math.sin(state.time * 4 + pit.x) * 0.035;
+        const slagGrad = ctx.createRadialGradient(pit.x, pit.y, 10, pit.x, pit.y, pit.r * pulse);
+        slagGrad.addColorStop(0, '#fff2a6');
+        slagGrad.addColorStop(0.45, pal.slagGold);
+        slagGrad.addColorStop(0.85, pal.slagOrange);
+        slagGrad.addColorStop(1, '#3b0000');
 
-    ctx.restore();
-}
-
-function drawSlagPits() {
-    for (const pit of state.slagPits) {
-        ctx.save();
-        const pulse = 1 + Math.sin(state.time * 4.5 + pit.x) * 0.04;
-        const r = pit.radius * pulse;
-
-        const slagGrad = ctx.createRadialGradient(pit.x, pit.y, r * 0.15, pit.x, pit.y, r);
-        slagGrad.addColorStop(0, '#fff3b0');
-        slagGrad.addColorStop(0.45, COLORS.slagGold);
-        slagGrad.addColorStop(0.85, COLORS.slagOrange);
-        slagGrad.addColorStop(1, '#3b0900');
-
+        ctx.beginPath();
+        ctx.arc(pit.x, pit.y, pit.r * pulse, 0, Math.PI * 2);
         ctx.fillStyle = slagGrad;
-        ctx.shadowColor = COLORS.slagOrange;
-        ctx.shadowBlur = 24;
-        ctx.beginPath();
-        ctx.arc(pit.x, pit.y, r, 0, Math.PI * 2);
         ctx.fill();
 
-        // Dark Iron Foundry Rim around each pit
-        ctx.strokeStyle = '#250838';
-        ctx.lineWidth = 7;
         ctx.beginPath();
-        ctx.arc(pit.x, pit.y, pit.radius + 3, 0, Math.PI * 2);
+        ctx.arc(pit.x, pit.y, pit.r + 3, 0, Math.PI * 2);
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = pal.slagOrange;
         ctx.stroke();
-        ctx.restore();
     }
-}
 
-function drawPillars() {
-    for (const pil of state.pillars) {
-        ctx.save();
-        ctx.translate(pil.x, pil.y);
-
-        ctx.fillStyle = '#140522';
-        ctx.strokeStyle = '#7c1fa2';
+    // Structural Alloy Cover Pillars
+    for (const pil of ARENA_PILLARS) {
+        ctx.beginPath();
+        ctx.arc(pil.x, pil.y, pil.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#190529';
+        ctx.fill();
         ctx.lineWidth = 3;
-        ctx.beginPath();
-        for (let i = 0; i < 8; i++) {
-            const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-            const px = Math.cos(a) * pil.radius;
-            const py = Math.sin(a) * pil.radius;
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.fill();
+        ctx.strokeStyle = pal.deepPurple;
         ctx.stroke();
 
-        ctx.strokeStyle = 'rgba(252, 3, 211, 0.45)';
+        ctx.beginPath();
+        ctx.arc(pil.x, pil.y, pil.r * 0.55, 0, Math.PI * 2);
+        ctx.strokeStyle = pal.neonMagenta;
         ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(0, 0, pil.radius * 0.55, 0, Math.PI * 2);
         ctx.stroke();
-
-        ctx.restore();
     }
-}
 
-function drawPlasmaCutters() {
-    for (const c of state.cutters) {
-        const x1 = c.cx + Math.cos(c.angle) * c.innerR;
-        const y1 = c.cy + Math.sin(c.angle) * c.innerR;
-        const x2 = c.cx + Math.cos(c.angle) * c.outerR;
-        const y2 = c.cy + Math.sin(c.angle) * c.outerR;
+    // Active Plasma Cutter Beams
+    for (const cut of PLASMA_CUTTERS) {
+        const ang = state.cutterAngle * cut.speedMult + cut.phase;
+        const bx1 = cut.cx + Math.cos(ang) * cut.innerR;
+        const by1 = cut.cy + Math.sin(ang) * cut.innerR;
+        const bx2 = cut.cx + Math.cos(ang) * cut.outerR;
+        const by2 = cut.cy + Math.sin(ang) * cut.outerR;
 
         ctx.save();
-        // Emitter node
-        ctx.fillStyle = '#290742';
-        ctx.strokeStyle = COLORS.arcCyan;
-        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(x1, y1, 8, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(bx1, by1);
+        ctx.lineTo(bx2, by2);
+        ctx.strokeStyle = pal.hazardBeam;
+        ctx.lineWidth = 5;
+        ctx.shadowColor = pal.hazardBeam;
+        ctx.shadowBlur = 16;
         ctx.stroke();
 
-        // Outer neon beam glow
-        ctx.strokeStyle = COLORS.arcCyan;
-        ctx.lineWidth = 8;
-        ctx.lineCap = 'round';
-        ctx.shadowColor = COLORS.arcCyan;
-        ctx.shadowBlur = 18;
         ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.stroke();
-
-        // Inner white-hot plasma core
+        ctx.moveTo(bx1, by1);
+        ctx.lineTo(bx2, by2);
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
+        ctx.lineWidth = 1.8;
         ctx.stroke();
         ctx.restore();
     }
-}
 
-function drawPlayer() {
-    const p = state.player;
-    ctx.save();
-    ctx.translate(p.x, p.y);
-
-    // Diegetic On-Rig Arc Gauges: Left Arc = Emerald Hull HP, Right Arc = Amber/Crimson Heat Core
-    const gaugeR = p.radius + 11;
-    const hpRatio = Math.max(0, Math.min(1, p.hp / p.maxHp));
-    const heatRatio = Math.max(0, Math.min(1, p.heat / 100));
-
-    // Left Background Track & Emerald HP Arc
-    ctx.lineWidth = 4;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(16, 185, 129, 0.2)';
-    ctx.beginPath();
-    ctx.arc(0, 0, gaugeR, Math.PI * 0.65, Math.PI * 1.35);
-    ctx.stroke();
-
-    ctx.strokeStyle = hpRatio <= 0.3 ? '#ff2a55' : '#34d399';
-    ctx.beginPath();
-    ctx.arc(0, 0, gaugeR, Math.PI * 1.35 - (Math.PI * 0.7) * hpRatio, Math.PI * 1.35);
-    ctx.stroke();
-
-    // Right Background Track & Heat Core Arc
-    ctx.strokeStyle = 'rgba(251, 191, 36, 0.2)';
-    ctx.beginPath();
-    ctx.arc(0, 0, gaugeR, -Math.PI * 0.35, Math.PI * 0.35);
-    ctx.stroke();
-
-    if (heatRatio > 0.01) {
-        ctx.strokeStyle = heatRatio >= 1 ? '#ff2a55' : heatRatio > 0.55 ? '#fbbf24' : '#38bdf8';
+    // Shockwaves
+    for (const sw of state.shockwaves) {
+        ctx.save();
         ctx.beginPath();
-        ctx.arc(0, 0, gaugeR, Math.PI * 0.35 - (Math.PI * 0.7) * heatRatio, Math.PI * 0.35);
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = sw.color;
+        ctx.globalAlpha = Math.max(0, sw.alpha);
+        ctx.lineWidth = sw.lineWidth;
         ctx.stroke();
+        ctx.restore();
     }
 
-    // Subtle targeting reticle line
-    ctx.strokeStyle = 'rgba(52, 211, 153, 0.42)';
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([6, 6]);
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(Math.cos(p.angle) * 95, Math.sin(p.angle) * 95);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Overload ready aura ring
-    if (p.heat >= 100) {
-        const pulseR = p.radius + 17 + Math.sin(state.time * 16) * 4;
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 2.5;
-        ctx.shadowColor = '#fbbf24';
-        ctx.shadowBlur = 16;
+    // Player Projectiles
+    for (const proj of state.projectiles) {
+        ctx.save();
         ctx.beginPath();
-        ctx.arc(0, 0, pulseR, 0, Math.PI * 2);
-        ctx.stroke();
-    }
-
-    ctx.rotate(p.angle);
-
-    // Thruster flame
-    const speed = Math.hypot(p.vx, p.vy);
-    if (speed > 35) {
-        const flameLen = Math.min(26, 8 + speed * 0.03);
-        ctx.fillStyle = p.dashActiveTimer > 0 ? COLORS.arcCyan : '#34d399';
-        ctx.beginPath();
-        ctx.moveTo(-p.radius + 2, -7);
-        ctx.lineTo(-p.radius - flameLen, 0);
-        ctx.lineTo(-p.radius + 2, 7);
-        ctx.closePath();
+        ctx.arc(proj.x, proj.y, proj.radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = pal.neonMagenta;
+        ctx.shadowBlur = 14;
         ctx.fill();
+        ctx.restore();
     }
 
-    // Heavy Scrap Cannon Barrel
-    ctx.fillStyle = '#064e3b';
-    ctx.strokeStyle = '#34d399';
-    ctx.lineWidth = 2.5;
-    ctx.fillRect(4, -6, p.radius + 9, 12);
-    ctx.strokeRect(4, -6, p.radius + 9, 12);
+    // Enemy Projectiles
+    for (const ep of state.enemyProjectiles) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(ep.x, ep.y, ep.radius, 0, Math.PI * 2);
+        ctx.fillStyle = ep.color;
+        ctx.shadowColor = ep.color;
+        ctx.shadowBlur = 12;
+        ctx.fill();
 
-    // Hexagonal Armored Chassis (Distinct Emerald/White Hero Silhouette)
-    ctx.fillStyle = p.invulnTimer > 0 && Math.floor(state.time * 24) % 2 === 0
-        ? '#ffffff'
-        : '#0f2922';
-    ctx.strokeStyle = '#6ee7b7';
-    ctx.lineWidth = 3;
-    ctx.shadowColor = 'rgba(52, 211, 153, 0.55)';
-    ctx.shadowBlur = 12;
-    ctx.beginPath();
-    for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        const rx = Math.cos(a) * p.radius;
-        const ry = Math.sin(a) * p.radius;
-        if (i === 0) ctx.moveTo(rx, ry);
-        else ctx.lineTo(rx, ry);
+        ctx.beginPath();
+        ctx.arc(ep.x, ep.y, ep.radius * 0.45, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.restore();
     }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
 
-    // Glowing Heat Core Center (Cool Sky Blue -> Amber -> Critical Red)
-    ctx.fillStyle = heatRatio >= 1
-        ? '#ff2a55'
-        : heatRatio > 0.55
-            ? '#fbbf24'
-            : '#38bdf8';
-    ctx.beginPath();
-    ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-}
-
-function drawEnemies() {
+    // Enemies & Wave 10 Boss (High-Contrast Threat Silhouettes & Armor Bars)
     for (const e of state.enemies) {
         ctx.save();
         ctx.translate(e.x, e.y);
 
-        // Distinct Hostile Threat Ring & Type Badge so enemies never blend into the player or floor
-        ctx.strokeStyle = 'rgba(255, 42, 85, 0.35)';
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([4, 4]);
+        // High-contrast Hostile Threat Halo (always visible so enemies never blend into floor)
         ctx.beginPath();
         ctx.arc(0, 0, e.radius + 6, 0, Math.PI * 2);
+        ctx.strokeStyle = e.flashTime > 0 ? '#ffffff' : e.color;
+        ctx.globalAlpha = 0.42;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 4]);
         ctx.stroke();
         ctx.setLineDash([]);
+        ctx.globalAlpha = 1.0;
 
-        // Always-visible crisp armor bar above enemies
-        const bw = Math.max(28, e.radius * 2.0);
-        ctx.fillStyle = '#090112';
-        ctx.fillRect(-bw * 0.5, -e.radius - 13, bw, 5);
-        ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(-bw * 0.5, -e.radius - 13, bw, 5);
-        ctx.fillStyle = e.color;
-        ctx.fillRect(-bw * 0.5, -e.radius - 13, bw * Math.max(0, e.hp / e.maxHp), 5);
+        ctx.save();
+        ctx.rotate(e.angle);
 
-        const angleToPlayer = Math.atan2(state.player.y - e.y, state.player.x - e.x);
-        ctx.rotate(angleToPlayer);
-
-        // High-contrast dark crimson hull fill so enemies pop clearly against the purple/black floor
-        ctx.fillStyle = '#2a0614';
-        ctx.strokeStyle = e.color;
-        ctx.lineWidth = 3;
+        ctx.fillStyle = e.flashTime > 0 ? '#ffffff' : '#1b030c';
+        ctx.strokeStyle = e.flashTime > 0 ? '#ffffff' : e.color;
+        ctx.lineWidth = e.isBoss ? 4.5 : 3;
         ctx.shadowColor = e.color;
-        ctx.shadowBlur = 12;
+        ctx.shadowBlur = e.isBoss ? 22 : 12;
 
-        if (e.type === 'crusher') {
-            // Heavy Siege Tank Square + Twin Barrel Horns
-            ctx.fillRect(-e.radius, -e.radius, e.radius * 2, e.radius * 2);
-            ctx.strokeRect(-e.radius, -e.radius, e.radius * 2, e.radius * 2);
-            ctx.fillStyle = e.color;
-            ctx.fillRect(e.radius * 0.4, -9, e.radius * 0.85, 5);
-            ctx.fillRect(e.radius * 0.4, 4, e.radius * 0.85, 5);
-        } else if (e.type === 'skitter') {
-            // Fast Interceptor Dart
+        if (e.isBoss) {
             ctx.beginPath();
-            ctx.moveTo(e.radius + 6, 0);
+            for (let s = 0; s < 8; s++) {
+                const a = (s * Math.PI) / 4;
+                const px = Math.cos(a) * e.radius;
+                const py = Math.sin(a) * e.radius;
+                if (s === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(0, 0, 16, 0, Math.PI * 2);
+            ctx.fillStyle = pal.slagGold;
+            ctx.fill();
+        } else if (e.type === 'crusher') {
+            ctx.beginPath();
+            for (let s = 0; s < 6; s++) {
+                const a = (s * Math.PI) / 3;
+                const px = Math.cos(a) * e.radius;
+                const py = Math.sin(a) * e.radius;
+                if (s === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = e.color;
+            ctx.fillRect(4, -5, e.radius + 5, 10);
+        } else if (e.type === 'skitter') {
+            ctx.beginPath();
+            ctx.moveTo(e.radius + 5, 0);
             ctx.lineTo(-e.radius, -e.radius * 0.9);
             ctx.lineTo(-e.radius * 0.45, 0);
             ctx.lineTo(-e.radius, e.radius * 0.9);
@@ -3226,340 +3524,365 @@ function drawEnemies() {
             ctx.fill();
             ctx.stroke();
         } else {
-            // Standard Scrapper Diamond + Forward Cannon
             ctx.beginPath();
-            ctx.moveTo(e.radius + 2, 0);
-            ctx.lineTo(0, -e.radius);
-            ctx.lineTo(-e.radius, 0);
+            ctx.moveTo(e.radius + 3, 0);
             ctx.lineTo(0, e.radius);
+            ctx.lineTo(-e.radius - 2, 0);
+            ctx.lineTo(0, -e.radius);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = e.color;
+            ctx.fill();
+        }
+        ctx.restore();
+
+        // Enemy Armor Bar above every hostile
+        const hpRatio = Math.max(0, Math.min(1, e.hp / e.maxHp));
+        const barW = e.isBoss ? 72 : Math.max(28, e.radius * 1.9);
+        const barH = e.isBoss ? 6 : 4;
+        const barY = -e.radius - 12;
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
+        ctx.fillRect(-barW / 2, barY, barW, barH);
+        ctx.fillStyle = e.isBoss ? pal.neonMagenta : e.color;
+        ctx.fillRect(-barW / 2, barY, barW * hpRatio, barH);
+
+        ctx.restore();
+    }
+
+    // Auto-Aim Target Lock Reticle
+    if (state.running && userSettings.autoAim && state.lockedTarget) {
+        const lt = state.lockedTarget;
+        ctx.save();
+        if (state.player) {
+            ctx.beginPath();
+            ctx.moveTo(state.player.x, state.player.y);
+            ctx.lineTo(lt.x, lt.y);
+            ctx.strokeStyle = pal.cyan;
+            ctx.globalAlpha = 0.24;
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([6, 6]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+        ctx.translate(lt.x, lt.y);
+        ctx.rotate(state.time * 2.5);
+        ctx.globalAlpha = 0.92;
+        ctx.strokeStyle = pal.cyan;
+        ctx.lineWidth = 2;
+        const r = lt.radius + 11;
+        for (let c = 0; c < 4; c++) {
+            const a = (c * Math.PI) / 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, r, a - 0.35, a + 0.35);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    // Player Industrial Rig + On-Rig Curved HP & Heat Gauges
+    if (state.player) {
+        const p = state.player;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+
+        // Left Flank Curved HP Gauge (Emerald)
+        const hpFrac = Math.max(0, Math.min(1, p.hp / p.maxHp));
+        ctx.beginPath();
+        ctx.arc(0, 0, p.radius + 10, Math.PI * 0.65, Math.PI * 1.35);
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.2)';
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+
+        if (hpFrac > 0) {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.radius + 10, Math.PI * 0.65, Math.PI * (0.65 + 0.7 * hpFrac));
+            ctx.strokeStyle = hpFrac <= 0.3 ? '#ef4444' : '#34d399';
+            ctx.lineWidth = 3.5;
+            ctx.stroke();
         }
 
-        // Bright white-hot hostile eye core
-        ctx.fillStyle = '#ffffff';
+        // Right Flank Curved Heat Gauge (Sky -> Amber -> Red)
+        const heatFrac = Math.max(0, Math.min(1, p.heat / CONFIG.OVERLOAD_THRESHOLD));
         ctx.beginPath();
-        ctx.arc(3, 0, 3.5, 0, Math.PI * 2);
+        ctx.arc(0, 0, p.radius + 10, -Math.PI * 0.35, Math.PI * 0.35);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.2)';
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+
+        if (heatFrac > 0) {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.radius + 10, -Math.PI * 0.35, Math.PI * (-0.35 + 0.7 * heatFrac));
+            ctx.strokeStyle = heatFrac >= 0.99 ? '#ef4444' : heatFrac >= 0.55 ? '#fbbf24' : '#38bdf8';
+            ctx.lineWidth = 3.5;
+            ctx.stroke();
+        }
+
+        // Invulnerability Flash Ring
+        if (p.invulnTime > 0 && Math.floor(state.time * 20) % 2 === 0) {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.radius + 5, 0, Math.PI * 2);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        // Rotate Chassis & Scrap Cannon
+        ctx.rotate(p.aimAngle);
+
+        // Heavy Scrap Cannon Barrel
+        ctx.fillStyle = '#1e1b4b';
+        ctx.strokeStyle = pal.neonMagenta;
+        ctx.lineWidth = 2.2;
+        ctx.fillRect(6, -6, p.radius + 10, 12);
+        ctx.strokeRect(6, -6, p.radius + 10, 12);
+
+        // Rig Main Armored Hull
+        ctx.beginPath();
+        ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#11031f';
         ctx.fill();
-
-        ctx.restore();
-    }
-}
-
-function drawBoss() {
-    const b = state.boss;
-    if (!b) return;
-
-    ctx.save();
-    ctx.translate(b.x, b.y);
-    ctx.rotate(b.angle);
-
-    // Outer rotating hazard ring
-    ctx.save();
-    ctx.rotate(state.time * 1.8);
-    ctx.strokeStyle = COLORS.neonMagenta;
-    ctx.lineWidth = 3;
-    ctx.setLineDash([14, 10]);
-    ctx.beginPath();
-    ctx.arc(0, 0, b.radius + 10, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-
-    // Twin Plasma Cannons
-    ctx.fillStyle = '#2c0747';
-    ctx.strokeStyle = COLORS.dangerRed;
-    ctx.lineWidth = 3;
-    ctx.fillRect(10, -28, b.radius + 14, 14);
-    ctx.strokeRect(10, -28, b.radius + 14, 14);
-    ctx.fillRect(10, 14, b.radius + 14, 14);
-    ctx.strokeRect(10, 14, b.radius + 14, 14);
-
-    // Heavy Octagonal Dreadnought Hull
-    ctx.fillStyle = '#190329';
-    ctx.strokeStyle = COLORS.neonMagenta;
-    ctx.lineWidth = 4;
-    ctx.shadowColor = COLORS.neonMagenta;
-    ctx.shadowBlur = 22;
-    ctx.beginPath();
-    for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-        const rx = Math.cos(a) * b.radius;
-        const ry = Math.sin(a) * b.radius;
-        if (i === 0) ctx.moveTo(rx, ry);
-        else ctx.lineTo(rx, ry);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Glowing Warden Core
-    ctx.fillStyle = COLORS.dangerRed;
-    ctx.beginPath();
-    ctx.arc(0, 0, 18, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = COLORS.slagGold;
-    ctx.beginPath();
-    ctx.arc(0, 0, 8, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-}
-
-function drawProjectiles() {
-    for (const proj of state.projectiles) {
-        ctx.save();
-        const color = proj.color || (proj.fromBoss ? COLORS.dangerRed : COLORS.neonMagenta);
-        ctx.fillStyle = '#ffffff';
-        ctx.strokeStyle = color;
         ctx.lineWidth = 3;
-        ctx.shadowColor = color;
+        ctx.strokeStyle = pal.neonMagenta;
+        ctx.shadowColor = pal.neonMagenta;
         ctx.shadowBlur = 14;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Inner Thermal Core Glow
         ctx.beginPath();
-        ctx.arc(proj.x, proj.y, proj.radius, 0, Math.PI * 2);
+        ctx.arc(0, 0, p.radius * 0.48, 0, Math.PI * 2);
+        ctx.fillStyle = heatFrac >= 0.99 ? '#ef4444' : heatFrac >= 0.55 ? '#fbbf24' : '#38bdf8';
         ctx.fill();
-        ctx.stroke();
+
         ctx.restore();
     }
-}
 
-function drawShockwaves() {
-    for (const sw of state.shockwaves) {
-        ctx.save();
-        const alpha = Math.max(0, sw.life / sw.maxLife);
-        ctx.globalAlpha = alpha;
-        ctx.strokeStyle = sw.color;
-        ctx.lineWidth = sw.lineWidth;
-        ctx.shadowColor = sw.color;
-        ctx.shadowBlur = 16;
-        ctx.beginPath();
-        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-    }
-}
-
-function drawParticles() {
+    // Particles
     for (const pt of state.particles) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
         ctx.fillStyle = pt.color;
-        ctx.fillRect(pt.x - pt.size * 0.5, pt.y - pt.size * 0.5, pt.size, pt.size);
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
     }
-}
 
-function drawFloatingTexts() {
+    // Floating Combat Popups
     for (const ft of state.floatingTexts) {
         ctx.save();
-        ctx.globalAlpha = Math.min(1, ft.life * 1.4);
-        ctx.font = `700 ${ft.size}px "Chakra Petch", sans-serif`;
-        ctx.fillStyle = ft.color;
+        ctx.globalAlpha = Math.max(0, Math.min(1, ft.life));
+        ctx.font = '700 14px "Chakra Petch", sans-serif';
         ctx.textAlign = 'center';
+        ctx.fillStyle = ft.color;
         ctx.shadowColor = '#000000';
         ctx.shadowBlur = 6;
         ctx.fillText(ft.text, ft.x, ft.y);
         ctx.restore();
     }
+
+    ctx.restore();
+
+    renderMinimap(pal);
+}
+
+function renderMinimap(pal) {
+    if (!minimapCtx || !state.running || !state.player) return;
+    const mw = minimapCanvas.width;
+    const mh = minimapCanvas.height;
+    const scaleX = mw / (CONFIG.ARENA_HALF_W * 2);
+    const scaleY = mh / (CONFIG.ARENA_HALF_H * 2);
+
+    minimapCtx.clearRect(0, 0, mw, mh);
+    minimapCtx.fillStyle = 'rgba(8, 1, 16, 0.92)';
+    minimapCtx.fillRect(0, 0, mw, mh);
+
+    // Smelter Pits
+    for (const pit of SMELTER_PITS) {
+        minimapCtx.beginPath();
+        minimapCtx.arc((pit.x + CONFIG.ARENA_HALF_W) * scaleX, (pit.y + CONFIG.ARENA_HALF_H) * scaleY, Math.max(3, pit.r * scaleX), 0, Math.PI * 2);
+        minimapCtx.fillStyle = pal.slagOrange;
+        minimapCtx.fill();
+    }
+
+    // Pillars
+    for (const pil of ARENA_PILLARS) {
+        minimapCtx.beginPath();
+        minimapCtx.arc((pil.x + CONFIG.ARENA_HALF_W) * scaleX, (pil.y + CONFIG.ARENA_HALF_H) * scaleY, Math.max(2, pil.r * scaleX), 0, Math.PI * 2);
+        minimapCtx.fillStyle = '#4c1d95';
+        minimapCtx.fill();
+    }
+
+    // Enemies
+    for (const e of state.enemies) {
+        minimapCtx.beginPath();
+        minimapCtx.arc((e.x + CONFIG.ARENA_HALF_W) * scaleX, (e.y + CONFIG.ARENA_HALF_H) * scaleY, e.isBoss ? 5 : 2.6, 0, Math.PI * 2);
+        minimapCtx.fillStyle = e.isBoss ? pal.neonMagenta : e.color;
+        minimapCtx.fill();
+    }
+
+    // Player Rig
+    minimapCtx.beginPath();
+    minimapCtx.arc((state.player.x + CONFIG.ARENA_HALF_W) * scaleX, (state.player.y + CONFIG.ARENA_HALF_H) * scaleY, 3.5, 0, Math.PI * 2);
+    minimapCtx.fillStyle = '#34d399';
+    minimapCtx.fill();
 }
 
 /**
  * ============================================================================
- *  END GAME & MAIN LOOP
+ *  INPUT LISTENERS & MAIN LOOP
  * ============================================================================
  */
-function endGame(victory, reason) {
-    state.running = false;
-    state.pausedForUpgrade = false;
-    bossHud.classList.add('hidden');
-    upgradeOverlay.classList.add('hidden');
-    endOverlay.classList.remove('hidden');
+window.addEventListener('keydown', (e) => {
+    keys[e.code] = true;
 
-    if (victory) {
-        endTag.textContent = 'SECTOR STABILIZED // VICTORY';
-        endTag.style.color = '#00f0ff';
-        endTitle.textContent = 'IRON RING SECURED';
-    } else {
-        endTag.textContent = 'CRITICAL FAILURE // TERMINATED';
-        endTag.style.color = '#ff2a55';
-        endTitle.textContent = 'OVERLOAD MELTDOWN';
+    if (e.code === 'KeyF') {
+        e.preventDefault();
+        toggleFullscreen();
+        return;
     }
 
-    endReason.textContent = reason;
-    finalScoreEl.textContent = state.score;
-    finalWaveEl.textContent = `${state.wave} / ${CONFIG.TOTAL_WAVES}`;
-    finalKillsEl.textContent = state.totalHazardKills;
+    if (e.code === 'KeyL') {
+        e.preventDefault();
+        const startOverlay = document.getElementById('start-overlay');
+        if (startOverlay && startOverlay.classList.contains('hidden')) {
+            returnToLobby();
+        }
+        return;
+    }
+
+    if (e.code === 'KeyI') {
+        e.preventDefault();
+        adjustZoom(CONFIG.ZOOM_STEP);
+        return;
+    }
+    if (e.code === 'KeyO') {
+        e.preventDefault();
+        adjustZoom(-CONFIG.ZOOM_STEP);
+        return;
+    }
+
+    if (e.code === 'KeyH') {
+        e.preventDefault();
+        const ctrlOverlay = document.getElementById('controls-overlay');
+        if (!ctrlOverlay.classList.contains('hidden')) {
+            state.pausedForControls = false;
+            ctrlOverlay.classList.add('hidden');
+        } else if (!state.pausedForUpgrade && !state.pausedForSettings) {
+            if (state.running) state.pausedForControls = true;
+            ctrlOverlay.classList.remove('hidden');
+        }
+        return;
+    }
+
+    if (e.code === 'Escape') {
+        const ctrlOverlay = document.getElementById('controls-overlay');
+        if (!ctrlOverlay.classList.contains('hidden')) {
+            state.pausedForControls = false;
+            ctrlOverlay.classList.add('hidden');
+            return;
+        }
+        const settingsOverlay = document.getElementById('settings-overlay');
+        if (!settingsOverlay.classList.contains('hidden')) {
+            state.pausedForSettings = false;
+            settingsOverlay.classList.add('hidden');
+        } else if (state.running && !state.pausedForUpgrade) {
+            state.pausedForSettings = true;
+            settingsOverlay.classList.remove('hidden');
+        }
+        return;
+    }
+
+    if (state.pausedForUpgrade) {
+        if (e.code === 'Digit1' || e.code === 'Numpad1') selectUpgradeCard(0);
+        if (e.code === 'Digit2' || e.code === 'Numpad2') selectUpgradeCard(1);
+        if (e.code === 'Digit3' || e.code === 'Numpad3') selectUpgradeCard(2);
+        return;
+    }
+
+    if (state.running && !state.pausedForSettings && !state.pausedForControls) {
+        if (e.code === 'Space') {
+            e.preventDefault();
+            fireScrapCannon();
+        }
+        if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyJ') {
+            e.preventDefault();
+            triggerVentDash();
+        }
+    }
+});
+
+window.addEventListener('keyup', (e) => {
+    keys[e.code] = false;
+});
+
+// Mobile Virtual Stick & Buttons
+const touchPad = document.getElementById('touch-pad');
+const touchStick = document.getElementById('touch-stick');
+
+function handleTouchMove(e) {
+    e.preventDefault();
+    const rect = touchPad.getBoundingClientRect();
+    const touch = e.touches[0];
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxR = rect.width / 2 - 20;
+
+    let dx = touch.clientX - cx;
+    let dy = touch.clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+    }
+
+    touchStick.style.transform = `translate(${dx}px, ${dy}px)`;
+    touchInput.x = dx / maxR;
+    touchInput.y = dy / maxR;
+    touchInput.active = true;
 }
 
-let lastTimestamp = 0;
-function gameLoop(timestamp) {
-    if (!lastTimestamp) lastTimestamp = timestamp;
-    const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
-    lastTimestamp = timestamp;
+if (touchPad) {
+    touchPad.addEventListener('touchstart', handleTouchMove, { passive: false });
+    touchPad.addEventListener('touchmove', handleTouchMove, { passive: false });
+    touchPad.addEventListener('touchend', () => {
+        touchStick.style.transform = 'translate(0px, 0px)';
+        touchInput.x = 0;
+        touchInput.y = 0;
+        touchInput.active = false;
+    });
+}
+
+document.getElementById('btn-touch-blast')?.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    if (state.running && !state.pausedForUpgrade && !state.pausedForSettings && !state.pausedForControls) fireScrapCannon();
+});
+
+document.getElementById('btn-touch-vent')?.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    if (state.running && !state.pausedForUpgrade && !state.pausedForSettings && !state.pausedForControls) triggerVentDash();
+});
+
+document.getElementById('start-btn')?.addEventListener('click', startGame);
+document.getElementById('restart-btn')?.addEventListener('click', startGame);
+
+let lastFrameTime = performance.now();
+function gameLoop(now) {
+    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+    lastFrameTime = now;
 
     update(dt);
     render();
     requestAnimationFrame(gameLoop);
 }
 
-/**
- * ============================================================================
- *  TOUCH CONTROLS & BOOTSTRAP
- * ============================================================================
- */
-const touchPad = document.getElementById('touch-pad');
-const touchStick = document.getElementById('touch-stick');
-
-if (touchPad) {
-    const handleTouchMove = (e) => {
-        e.preventDefault();
-        const touch = e.touches[0];
-        const rect = touchPad.getBoundingClientRect();
-        const cx = rect.left + rect.width * 0.5;
-        const cy = rect.top + rect.height * 0.5;
-        const maxR = rect.width * 0.35;
-        let dx = touch.clientX - cx;
-        let dy = touch.clientY - cy;
-        const dist = Math.hypot(dx, dy);
-        if (dist > maxR) {
-            dx = (dx / dist) * maxR;
-            dy = (dy / dist) * maxR;
-        }
-        touchStick.style.transform = `translate(${dx}px, ${dy}px)`;
-        touchInput.active = true;
-        touchInput.dx = dx / maxR;
-        touchInput.dy = dy / maxR;
-    };
-
-    touchPad.addEventListener('touchstart', handleTouchMove, { passive: false });
-    touchPad.addEventListener('touchmove', handleTouchMove, { passive: false });
-    touchPad.addEventListener('touchend', () => {
-        touchInput.active = false;
-        touchInput.dx = 0;
-        touchInput.dy = 0;
-        touchStick.style.transform = 'translate(0px, 0px)';
-    });
-}
-
-const bindClick = (id, fn) => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener('click', fn);
-};
-
-const btnTouchBlast = document.getElementById('btn-touch-blast');
-if (btnTouchBlast) {
-    btnTouchBlast.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        if (state.running && !state.pausedForUpgrade) fireCannon();
-    });
-}
-
-const btnTouchVent = document.getElementById('btn-touch-vent');
-if (btnTouchVent) {
-    btnTouchVent.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        if (state.running && !state.pausedForUpgrade) triggerVentDash();
-    });
-}
-
-bindClick('start-btn', startGame);
-bindClick('restart-btn', startGame);
-bindClick('open-settings-btn', openSettingsModal);
-bindClick('hud-settings-btn', openSettingsModal);
-bindClick('close-settings-btn', closeSettingsModal);
-bindClick('open-controls-btn', openControlsModal);
-bindClick('hud-controls-btn', openControlsModal);
-bindClick('close-controls-btn', closeControlsModal);
-
-function initSettingsControls() {
-    const volSlider = document.getElementById('setting-volume');
-    const volVal = document.getElementById('setting-volume-val');
-    if (volSlider && volVal) {
-        volSlider.addEventListener('input', () => {
-            userSettings.volume = Number(volSlider.value) / 100;
-            volVal.textContent = `${volSlider.value}%`;
-        });
-    }
-
-    const themeGroup = document.getElementById('setting-theme-group');
-    if (themeGroup) {
-        themeGroup.querySelectorAll('.opt-pill').forEach(btn => {
-            btn.addEventListener('click', () => {
-                themeGroup.querySelectorAll('.opt-pill').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                userSettings.theme = btn.dataset.theme;
-                applyVisualSettings();
-            });
-        });
-    }
-
-    const cbGroup = document.getElementById('setting-cb-group');
-    if (cbGroup) {
-        cbGroup.querySelectorAll('.opt-pill').forEach(btn => {
-            btn.addEventListener('click', () => {
-                cbGroup.querySelectorAll('.opt-pill').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                userSettings.colorblind = btn.dataset.cb;
-                applyVisualSettings();
-            });
-        });
-    }
-
-    const bindToggle = (id, prop) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.addEventListener('click', () => {
-            userSettings[prop] = !userSettings[prop];
-            el.textContent = userSettings[prop] ? 'ENABLED' : 'DISABLED';
-            el.classList.toggle('off', !userSettings[prop]);
-        });
-    };
-
-    bindToggle('toggle-shake', 'screenShake');
-    bindToggle('toggle-autoaim', 'autoAim');
-    bindToggle('toggle-grid', 'showGrid');
-    bindToggle('toggle-popups', 'showPopups');
-}
-
-function initSetupSelectors() {
-    const diffContainer = document.getElementById('difficulty-selector');
-    if (diffContainer) {
-        diffContainer.querySelectorAll('.diff-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                diffContainer.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                state.selectedDifficulty = btn.dataset.diff;
-            });
-        });
-    }
-
-    const levelContainer = document.getElementById('level-selector');
-    if (levelContainer) {
-        levelContainer.innerHTML = '';
-        LEVEL_CATALOG.forEach(item => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'level-btn' + (item.level === state.selectedStartLevel ? ' active' : '');
-            btn.innerHTML = `
-                <span class="level-num">LVL ${item.level}</span>
-                <span class="level-tier" style="color: ${item.color};">${item.tier}</span>
-            `;
-            btn.addEventListener('click', () => {
-                levelContainer.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                state.selectedStartLevel = item.level;
-            });
-            levelContainer.appendChild(btn);
-        });
-    }
-}
-
 window.onload = function () {
-    initSetupSelectors();
-    initSettingsControls();
-    applyVisualSettings();
-    resizeCanvas();
+    lastFrameTime = performance.now();
     requestAnimationFrame(gameLoop);
 };
 </script>
