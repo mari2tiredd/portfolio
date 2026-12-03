@@ -1304,96 +1304,14 @@
                         <strong>Scrappers</strong> fire plasma bolts; <strong>Skitters</strong> rush rapidly in packs; <strong>Crushers</strong> are heavy bruisers. Every wave clear lets you draft a permanent rig upgrade!
                     </div>
                 </div>
-            </div>
-
-            <div class="btn-row">
-                <button type="button" class="btn-primary" id="close-howto-btn" style="padding: 10px 28px; font-size: 15px;">READY FOR COMBAT</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Settings Overlay -->
-    <div class="overlay hidden" id="settings-overlay">
-        <div class="settings-panel">
-            <div class="title-tag">SYSTEM CONFIGURATION</div>
-            <h2 style="font-size: 28px; margin-bottom: 6px; color: #ffffff;">SETTINGS</h2>
-            <p style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #b784db; margin-bottom: 12px;">
-                Customize audio, visuals, and combat assists below.
-            </p>
-
-            <div class="setting-row">
-                <div class="setting-info">
-                    <span class="setting-label">Music Volume</span>
-                    <span class="setting-desc">Adjusts how loud the background synthwave soundtrack plays.</span>
-                </div>
-                <div class="setting-control">
-                    <input type="range" id="opt-music" min="0" max="100" value="48">
-                    <span id="opt-music-val" style="font-family:'JetBrains Mono'; font-size:12px; width:38px; text-align:right;">48%</span>
-                </div>
-            </div>
-
-            <div class="setting-row">
-                <div class="setting-info">
-                    <span class="setting-label">Glow Color</span>
-                    <span class="setting-desc">Changes the main neon accent color of lasers, rings, and UI highlights.</span>
-                </div>
-                <div class="setting-control">
-                    <input type="color" id="opt-accent" value="#fc03d3">
-                </div>
-            </div>
-
-            <div class="setting-row">
-                <div class="setting-info">
-                    <span class="setting-label">Colorblind Presets</span>
-                    <span class="setting-desc">Swaps game colors to high-contrast palettes that are easier to tell apart.</span>
-                </div>
-                <div class="setting-control">
-                    <select id="opt-colorblind" class="setting-select">
-                        <option value="default">Default Neon</option>
-                        <option value="high_contrast">High Contrast</option>
-                        <option value="deuteranopia">Deuteranopia</option>
-                        <option value="tritanopia">Tritanopia</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="setting-row">
-                <div class="setting-info">
-                    <span class="setting-label">Camera Shake</span>
-                    <span class="setting-desc">Adds screen vibration when explosions, dashes, or heavy impacts happen.</span>
-                </div>
-                <div class="setting-control">
-                    <button type="button" class="toggle-btn" id="opt-shake">ON</button>
-                </div>
-            </div>
-
-            <div class="setting-row">
-                <div class="setting-info">
-                    <span class="setting-label">Auto-Aim</span>
-                    <span class="setting-desc">Automatically locks your cannon onto the closest enemy bot while moving.</span>
-                </div>
-                <div class="setting-control">
-                    <button type="button" class="toggle-btn" id="opt-autoaim">ON</button>
-                </div>
-            </div>
-
-            <div class="setting-row">
-                <div class="setting-info">
-                    <span class="setting-label">Floor Grid</span>
-                    <span class="setting-desc">Shows or hides the glowing tactical grid lines on the arena floor.</span>
-                </div>
-                <div class="setting-control">
-                    <button type="button" class="toggle-btn" id="opt-grid">ON</button>
-                </div>
-            </div>
-
-            <div class="setting-row">
-                <div class="setting-info">
-                    <span class="setting-label">Floating Numbers</span>
-                    <span class="setting-desc">Displays pop-up damage numbers, bonus scores, and status alerts in combat.</span>
-                </div>
-                <div class="setting-control">
-                    <button type="button" class="toggle-btn" id="opt-dmgtext">ON</button>
+                <div class="control-card" style="grid-column: 1 / -1; border-color: rgba(255, 42, 85, 0.75); background: rgba(34, 4, 22, 0.92);">
+                    <div class="key-badge" style="color:#ff2a55; border-color:#ff2a55; background:rgba(255,42,85,0.14);">5. WAYS YOU CAN PERISH</div>
+                    <div class="control-desc">
+                        &bull; <strong>Molten Slag Pits &amp; Deck Drop-Off:</strong> Falling into any of the 4 glowing smelter pits or stepping off the outer platform edge destroys your rig instantly.<br>
+                        &bull; <strong>Core Meltdown Timer:</strong> If the top center Meltdown clock hits <strong>00:00.0</strong>, the entire foundry vaporizes (score hazard kills for +2.5s!).<br>
+                        &bull; <strong>100% Thermal Overload Burn:</strong> Locking your heat at 100% drains <strong>1% Max HP per second</strong> until you Vent.<br>
+                        &bull; <strong>Hull Armor Depletion:</strong> Taking too many plasma bolts, ramming impacts, or central plasma cutter slashes reduces your HP to zero.
+                    </div>
                 </div>
             </div>
 
@@ -3380,8 +3298,30 @@ function update(dt) {
         }
     }
 
+    // Magnetic Edge-Guard Buffer (softly resists casual drift near the outer rim)
+    const edgeGuardMargin = 34;
+    const edgeGuardForce = 1280;
+    if (p.x > CONFIG.ARENA_HALF_W - edgeGuardMargin && p.x <= CONFIG.ARENA_HALF_W + 14) {
+        const depth = (p.x - (CONFIG.ARENA_HALF_W - edgeGuardMargin)) / edgeGuardMargin;
+        p.vx -= edgeGuardForce * Math.min(1.2, depth) * dt;
+        if (Math.random() < dt * 10) spawnParticle(CONFIG.ARENA_HALF_W, p.y, -70, (Math.random() - 0.5) * 80, pal.neonMagenta, 0.22, 2.5);
+    } else if (p.x < -CONFIG.ARENA_HALF_W + edgeGuardMargin && p.x >= -CONFIG.ARENA_HALF_W - 14) {
+        const depth = ((-CONFIG.ARENA_HALF_W + edgeGuardMargin) - p.x) / edgeGuardMargin;
+        p.vx += edgeGuardForce * Math.min(1.2, depth) * dt;
+        if (Math.random() < dt * 10) spawnParticle(-CONFIG.ARENA_HALF_W, p.y, 70, (Math.random() - 0.5) * 80, pal.neonMagenta, 0.22, 2.5);
+    }
+    if (p.y > CONFIG.ARENA_HALF_H - edgeGuardMargin && p.y <= CONFIG.ARENA_HALF_H + 14) {
+        const depth = (p.y - (CONFIG.ARENA_HALF_H - edgeGuardMargin)) / edgeGuardMargin;
+        p.vy -= edgeGuardForce * Math.min(1.2, depth) * dt;
+        if (Math.random() < dt * 10) spawnParticle(p.x, CONFIG.ARENA_HALF_H, (Math.random() - 0.5) * 80, -70, pal.neonMagenta, 0.22, 2.5);
+    } else if (p.y < -CONFIG.ARENA_HALF_H + edgeGuardMargin && p.y >= -CONFIG.ARENA_HALF_H - 14) {
+        const depth = ((-CONFIG.ARENA_HALF_H + edgeGuardMargin) - p.y) / edgeGuardMargin;
+        p.vy += edgeGuardForce * Math.min(1.2, depth) * dt;
+        if (Math.random() < dt * 10) spawnParticle(p.x, -CONFIG.ARENA_HALF_H, (Math.random() - 0.5) * 80, 70, pal.neonMagenta, 0.22, 2.5);
+    }
+
     // Check Player vs Outer Foundry Catwalk Drop-off
-    if (Math.abs(p.x) > CONFIG.ARENA_HALF_W + 6 || Math.abs(p.y) > CONFIG.ARENA_HALF_H + 6) {
+    if (Math.abs(p.x) > CONFIG.ARENA_HALF_W + 14 || Math.abs(p.y) > CONFIG.ARENA_HALF_H + 14) {
         if (state.gameMode === 'sandbox' && sandboxFlags.godMode) {
             p.x = Math.max(-CONFIG.ARENA_HALF_W + 30, Math.min(CONFIG.ARENA_HALF_W - 30, p.x));
             p.y = Math.max(-CONFIG.ARENA_HALF_H + 30, Math.min(CONFIG.ARENA_HALF_H - 30, p.y));
