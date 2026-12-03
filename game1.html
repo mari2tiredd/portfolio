@@ -1316,6 +1316,94 @@
             </div>
 
             <div class="btn-row">
+                <button type="button" class="btn-primary" id="close-howto-btn" style="padding: 10px 28px; font-size: 15px;">GOT IT [G]</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings & Accessibility Overlay -->
+    <div class="overlay hidden" id="settings-overlay">
+        <div class="settings-panel">
+            <div class="title-tag">RIG CALIBRATION // PREFERENCES</div>
+            <h2 style="font-size: 28px; margin-bottom: 10px; color: #ffffff;">SETTINGS</h2>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <span class="setting-label">Music Volume</span>
+                    <span class="setting-desc">Adjusts how loud the background synthwave music plays.</span>
+                </div>
+                <div class="setting-control">
+                    <input type="range" id="opt-music" min="0" max="100" value="48">
+                    <span id="opt-music-val" style="font-family:'JetBrains Mono',monospace; font-size:12px; width:38px;">48%</span>
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <span class="setting-label">Glow Color</span>
+                    <span class="setting-desc">Changes the neon highlight color on walls, rings, and buttons.</span>
+                </div>
+                <div class="setting-control">
+                    <input type="color" id="opt-accent" value="#fc03d3">
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <span class="setting-label">Colorblind Presets</span>
+                    <span class="setting-desc">Switches enemy and hazard colors for easier visibility.</span>
+                </div>
+                <div class="setting-control">
+                    <select class="setting-select" id="opt-colorblind">
+                        <option value="default">Standard</option>
+                        <option value="high_contrast">High Contrast</option>
+                        <option value="deuteranopia">Deuteranopia (Red-Green)</option>
+                        <option value="tritanopia">Tritanopia (Blue-Yellow)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <span class="setting-label">Camera Shake</span>
+                    <span class="setting-desc">Shakes the screen slightly during explosions and heavy hits.</span>
+                </div>
+                <div class="setting-control">
+                    <button type="button" class="toggle-btn" id="opt-shake">ON</button>
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <span class="setting-label">Auto-Aim</span>
+                    <span class="setting-desc">Automatically locks your cannon onto the closest enemy bot.</span>
+                </div>
+                <div class="setting-control">
+                    <button type="button" class="toggle-btn" id="opt-autoaim">ON</button>
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <span class="setting-label">Floor Grid</span>
+                    <span class="setting-desc">Shows glowing grid lines across the foundry arena floor.</span>
+                </div>
+                <div class="setting-control">
+                    <button type="button" class="toggle-btn" id="opt-grid">ON</button>
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <span class="setting-label">Floating Numbers</span>
+                    <span class="setting-desc">Displays score popups and combat callouts over enemies.</span>
+                </div>
+                <div class="setting-control">
+                    <button type="button" class="toggle-btn" id="opt-dmgtext">ON</button>
+                </div>
+            </div>
+
+            <div class="btn-row">
                 <button type="button" class="btn-secondary" id="reset-settings-btn">RESET TO DEFAULT</button>
                 <button type="button" class="btn-secondary" id="settings-lobby-btn" style="border-color: #00f0ff; color: #00f0ff;">BACK TO LOBBY [L]</button>
                 <button type="button" class="btn-primary" id="close-settings-btn" style="padding: 10px 28px; font-size: 15px;">SAVE &amp; RESUME</button>
@@ -2397,7 +2485,61 @@ function setupUIControls() {
 function openSettings() {
     sfx.init();
     state.pausedForSettings = true;
-    document.getElementById('settings-overlay').classList.remove('hidden');
+    document.getElementById('settings-overlay')?.classList.remove('hidden');
+}
+
+function closeSettings() {
+    state.pausedForSettings = false;
+    document.getElementById('settings-overlay')?.classList.add('hidden');
+}
+
+function openControls() {
+    sfx.init();
+    state.pausedForControls = true;
+    document.getElementById('controls-overlay')?.classList.remove('hidden');
+}
+
+function closeControls() {
+    state.pausedForControls = false;
+    document.getElementById('controls-overlay')?.classList.add('hidden');
+}
+
+function openHowTo() {
+    sfx.init();
+    state.pausedForHowTo = true;
+    document.getElementById('howto-overlay')?.classList.remove('hidden');
+}
+
+function closeHowTo() {
+    state.pausedForHowTo = false;
+    document.getElementById('howto-overlay')?.classList.add('hidden');
+}
+
+function returnToLobby() {
+    sfx.init();
+    sfx.setMusicMode('lobby');
+    state.running = false;
+    state.pausedForUpgrade = false;
+    state.pausedForSettings = false;
+    state.pausedForControls = false;
+    state.pausedForHowTo = false;
+    state.bossActive = false;
+    state.cutscene = null;
+    state.enemies = [];
+    state.projectiles = [];
+    state.enemyProjectiles = [];
+    state.lockedTarget = null;
+
+    document.getElementById('settings-overlay')?.classList.add('hidden');
+    document.getElementById('controls-overlay')?.classList.add('hidden');
+    document.getElementById('howto-overlay')?.classList.add('hidden');
+    document.getElementById('upgrade-overlay')?.classList.add('hidden');
+    document.getElementById('cutscene-overlay')?.classList.add('hidden');
+    document.getElementById('end-overlay')?.classList.add('hidden');
+    document.getElementById('boss-hud')?.classList.add('hidden');
+    document.getElementById('minimap-container')?.classList.add('hidden');
+    document.getElementById('sandbox-dock')?.classList.add('hidden');
+    document.getElementById('start-overlay')?.classList.remove('hidden');
 }
 
 function closeSettings() {
@@ -2688,14 +2830,14 @@ function startGame() {
         lifesteal: 0
     };
 
-    document.getElementById('start-overlay').classList.add('hidden');
-    document.getElementById('end-overlay').classList.add('hidden');
-    document.getElementById('upgrade-overlay').classList.add('hidden');
-    document.getElementById('settings-overlay').classList.add('hidden');
-    document.getElementById('controls-overlay').classList.add('hidden');
-    document.getElementById('howto-overlay').classList.add('hidden');
-    document.getElementById('boss-hud').classList.add('hidden');
-    document.getElementById('cutscene-overlay').classList.add('hidden');
+    document.getElementById('start-overlay')?.classList.add('hidden');
+    document.getElementById('end-overlay')?.classList.add('hidden');
+    document.getElementById('upgrade-overlay')?.classList.add('hidden');
+    document.getElementById('settings-overlay')?.classList.add('hidden');
+    document.getElementById('controls-overlay')?.classList.add('hidden');
+    document.getElementById('howto-overlay')?.classList.add('hidden');
+    document.getElementById('boss-hud')?.classList.add('hidden');
+    document.getElementById('cutscene-overlay')?.classList.add('hidden');
     document.getElementById('minimap-container')?.classList.remove('hidden');
 
     const sandboxDock = document.getElementById('sandbox-dock');
