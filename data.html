@@ -458,14 +458,6 @@
                     <span class="text-xs italic text-ink-muted hidden md:inline">Scribe: <strong id="current-username-label" class="font-semibold text-ink not-italic"></strong></span>
                     <button
                         type="button"
-                        onclick="openAccessCodeModal()"
-                        title="Open your private rotating Access Code tab"
-                        class="px-2.5 py-1 rounded-lg text-xs font-medium text-ink bg-card hover:bg-stone-light/80 border border-stone/80 transition-colors"
-                    >
-                        Access Code
-                    </button>
-                    <button
-                        type="button"
                         onclick="openSwitchAccountModal()"
                         title="Switch to another scribe's account"
                         class="px-2.5 py-1 rounded-lg text-xs font-medium text-ink-muted hover:text-terracotta hover:bg-terracotta-soft/60 border border-stone/70 transition-colors"
@@ -762,32 +754,6 @@
                     >
                 </div>
 
-                <!-- Separate Vault Password (Registration Only) -->
-                <div id="auth-vault-wrapper" class="hidden">
-                    <label for="auth-vault-password" class="block text-xs uppercase tracking-wider text-ink-muted font-medium mb-1">Access Code Tab Password (Must Differ)</label>
-                    <input
-                        id="auth-vault-password"
-                        type="password"
-                        autocomplete="new-password"
-                        maxlength="64"
-                        placeholder="Separate password for your rotating code"
-                        class="w-full bg-paper border border-stone rounded-lg px-3.5 py-2 text-base text-ink placeholder:text-ink-muted/55 focus:outline-none focus:border-terracotta"
-                    >
-                </div>
-
-                <!-- Rotating Access Code (Required When Switching Accounts) -->
-                <div id="auth-code-wrapper" class="hidden">
-                    <label for="auth-access-code" class="block text-xs uppercase tracking-wider text-ink-muted font-medium mb-1">Randomized Access Code</label>
-                    <input
-                        id="auth-access-code"
-                        type="text"
-                        autocomplete="off"
-                        maxlength="12"
-                        placeholder="e.g. A7K9-42"
-                        class="w-full bg-paper border border-stone rounded-lg px-3.5 py-2 text-base font-mono tracking-widest uppercase text-ink placeholder:text-ink-muted/55 focus:outline-none focus:border-terracotta"
-                    >
-                </div>
-
                 <div id="auth-confirm-wrapper" class="hidden">
                     <label for="auth-confirm-password" class="block text-xs uppercase tracking-wider text-ink-muted font-medium mb-1">Confirm Password</label>
                     <input
@@ -852,74 +818,6 @@
         </div>
     </div>
 
-    <!-- Private Rotating Access Code Vault Modal -->
-    <div id="access-code-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4 bg-[#241811]/65 backdrop-blur-sm">
-        <div class="relative w-full max-w-sm bg-card border border-stone rounded-md p-6 shadow-sticky text-center">
-            <span aria-hidden="true" class="pointer-events-none absolute top-2 left-2 w-3.5 h-3.5 border-t border-l border-ink-muted/55"></span>
-            <span aria-hidden="true" class="pointer-events-none absolute top-2 right-2 w-3.5 h-3.5 border-t border-r border-ink-muted/55"></span>
-            <span aria-hidden="true" class="pointer-events-none absolute bottom-2 left-2 w-3.5 h-3.5 border-b border-l border-ink-muted/55"></span>
-            <span aria-hidden="true" class="pointer-events-none absolute bottom-2 right-2 w-3.5 h-3.5 border-b border-r border-ink-muted/55"></span>
-
-            <h3 class="font-serif text-lg font-semibold tracking-wide text-ink">Personal Access Code</h3>
-
-            <!-- Locked State: Requires Separate Vault Password -->
-            <form id="access-code-unlock-form" onsubmit="unlockAccessCodeTab(event)" class="mt-3 space-y-3">
-                <p class="text-xs italic text-ink-muted">
-                    Enter your separate <strong>Access Code Password</strong> (different from your account password) to view your rotating code.
-                </p>
-                <input
-                    id="vault-unlock-input"
-                    type="password"
-                    required
-                    placeholder="Access Code Password"
-                    class="w-full bg-paper border border-stone rounded-lg px-3 py-2 text-sm text-ink placeholder:text-ink-muted/55 focus:outline-none focus:border-terracotta"
-                >
-                <p id="vault-unlock-error" class="hidden text-xs font-medium text-terracotta bg-terracotta-soft/70 border border-terracotta/30 rounded-md px-3 py-1.5"></p>
-                <div class="flex items-center justify-center gap-2 pt-1">
-                    <button
-                        type="button"
-                        onclick="closeAccessCodeModal()"
-                        class="px-4 py-1.5 rounded-lg text-sm font-medium text-ink-muted hover:text-ink hover:bg-stone-light/80 border border-stone transition-colors"
-                    >
-                        Close
-                    </button>
-                    <button
-                        type="submit"
-                        class="px-4 py-1.5 rounded-lg text-sm font-medium text-card bg-terracotta hover:opacity-95 transition-opacity shadow-sm"
-                    >
-                        Unlock Code
-                    </button>
-                </div>
-            </form>
-
-            <!-- Unlocked State: Displays Rotating Login Code -->
-            <div id="access-code-display-panel" class="hidden mt-4 space-y-3">
-                <p class="text-xs italic text-ink-muted">
-                    Share this code only when consenting to an account switch. It changes every time you log in.
-                </p>
-                <div class="bg-paper border border-stone rounded-lg py-3 px-4">
-                    <div id="current-access-code-value" class="font-mono text-2xl font-bold tracking-[0.2em] text-terracotta select-all">------</div>
-                </div>
-                <div class="flex items-center justify-center gap-2 pt-1">
-                    <button
-                        type="button"
-                        onclick="copyAccessCode()"
-                        class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-ink bg-paper hover:bg-stone-light/80 border border-stone transition-colors"
-                    >
-                        Copy Code
-                    </button>
-                    <button
-                        type="button"
-                        onclick="closeAccessCodeModal()"
-                        class="px-4 py-1.5 rounded-lg text-xs font-medium text-card bg-ink hover:bg-ink/90 transition-colors"
-                    >
-                        Lock &amp; Close
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Non-blocking Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -974,100 +872,6 @@
         let isSwitchingAccount = false;
         let pendingDeleteTabId = null;
 
-        function generateAccessCode() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let part1 = '';
-            let part2 = '';
-            for (let i = 0; i < 4; i++) {
-                part1 += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
-            for (let i = 0; i < 2; i++) {
-                part2 += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
-            return `${part1}-${part2}`;
-        }
-
-        function rotateUserAccessCode(username) {
-            const users = getStoredUsers();
-            const idx = users.findIndex(u => u.username.toLowerCase() === username.toLowerCase());
-            if (idx === -1) return null;
-            const newCode = generateAccessCode();
-            users[idx].accessCode = newCode;
-            saveStoredUsers(users);
-            return newCode;
-        }
-
-        function openAccessCodeModal() {
-            const modal = document.getElementById('access-code-modal');
-            const unlockForm = document.getElementById('access-code-unlock-form');
-            const displayPanel = document.getElementById('access-code-display-panel');
-            const unlockInput = document.getElementById('vault-unlock-input');
-            const errorEl = document.getElementById('vault-unlock-error');
-            if (!modal || !unlockForm || !displayPanel) return;
-
-            unlockForm.classList.remove('hidden');
-            displayPanel.classList.add('hidden');
-            if (unlockInput) unlockInput.value = '';
-            if (errorEl) errorEl.classList.add('hidden');
-            modal.classList.remove('hidden');
-            if (unlockInput) setTimeout(() => unlockInput.focus(), 40);
-        }
-
-        function closeAccessCodeModal() {
-            const modal = document.getElementById('access-code-modal');
-            if (modal) modal.classList.add('hidden');
-            focusQuillWriter();
-        }
-
-        function unlockAccessCodeTab(event) {
-            event.preventDefault();
-            const unlockInput = document.getElementById('vault-unlock-input');
-            const errorEl = document.getElementById('vault-unlock-error');
-            const unlockForm = document.getElementById('access-code-unlock-form');
-            const displayPanel = document.getElementById('access-code-display-panel');
-            const codeValueEl = document.getElementById('current-access-code-value');
-            if (!unlockInput || !currentUser) return;
-
-            const users = getStoredUsers();
-            const user = users.find(u => u.username.toLowerCase() === currentUser.toLowerCase());
-            if (!user) return;
-
-            const expectedVaultPass = user.vaultPassword || '';
-            if (!expectedVaultPass || unlockInput.value !== expectedVaultPass) {
-                if (errorEl) {
-                    errorEl.textContent = 'Incorrect Access Code Password.';
-                    errorEl.classList.remove('hidden');
-                }
-                return;
-            }
-
-            if (!user.accessCode) {
-                rotateUserAccessCode(user.username);
-            }
-            const refreshed = getStoredUsers().find(u => u.username.toLowerCase() === currentUser.toLowerCase());
-            if (codeValueEl && refreshed) {
-                codeValueEl.textContent = refreshed.accessCode;
-            }
-            if (unlockForm) unlockForm.classList.add('hidden');
-            if (displayPanel) displayPanel.classList.remove('hidden');
-        }
-
-        function copyAccessCode() {
-            const codeValueEl = document.getElementById('current-access-code-value');
-            if (!codeValueEl) return;
-            const temp = document.createElement('textarea');
-            temp.value = codeValueEl.textContent.trim();
-            document.body.appendChild(temp);
-            temp.select();
-            try {
-                document.execCommand('copy');
-                showToast('Copied access code');
-            } catch (err) {
-                showToast('Could not copy code');
-            }
-            document.body.removeChild(temp);
-        }
-
         function getUserNotesKey(username) {
             return `scribeo_notes_user_${username.toLowerCase()}`;
         }
@@ -1099,8 +903,6 @@
             const loginTab = document.getElementById('auth-tab-login');
             const registerTab = document.getElementById('auth-tab-register');
             const confirmWrapper = document.getElementById('auth-confirm-wrapper');
-            const vaultWrapper = document.getElementById('auth-vault-wrapper');
-            const codeWrapper = document.getElementById('auth-code-wrapper');
             const subtitle = document.getElementById('auth-subtitle');
             const submitBtn = document.getElementById('auth-submit-btn');
             const errorEl = document.getElementById('auth-error-msg');
@@ -1115,8 +917,6 @@
                 if (loginTab) loginTab.className = 'py-1.5 rounded-md text-sm font-medium text-ink-muted hover:text-ink border border-transparent transition-all';
                 if (registerTab) registerTab.className = 'py-1.5 rounded-md text-sm font-medium bg-terracotta-soft text-terracotta border border-terracotta/30 transition-all';
                 if (confirmWrapper) confirmWrapper.classList.remove('hidden');
-                if (vaultWrapper) vaultWrapper.classList.remove('hidden');
-                if (codeWrapper) codeWrapper.classList.add('hidden');
                 if (subtitle) subtitle.textContent = 'Register a new scribe ledger';
                 if (submitBtn) submitBtn.textContent = 'Create Scribe Account';
                 if (passInput) passInput.setAttribute('autocomplete', 'new-password');
@@ -1124,12 +924,7 @@
                 if (loginTab) loginTab.className = 'py-1.5 rounded-md text-sm font-medium bg-terracotta-soft text-terracotta border border-terracotta/30 transition-all';
                 if (registerTab) registerTab.className = 'py-1.5 rounded-md text-sm font-medium text-ink-muted hover:text-ink border border-transparent transition-all';
                 if (confirmWrapper) confirmWrapper.classList.add('hidden');
-                if (vaultWrapper) vaultWrapper.classList.add('hidden');
-                if (codeWrapper) {
-                    if (isSwitchingAccount) codeWrapper.classList.remove('hidden');
-                    else codeWrapper.classList.add('hidden');
-                }
-                if (subtitle) subtitle.textContent = isSwitchingAccount ? 'Enter their credentials & code to switch desks' : 'Sign the ledger to open your personal desk';
+                if (subtitle) subtitle.textContent = isSwitchingAccount ? 'Enter their credentials to switch desks' : 'Sign the ledger to open your personal desk';
                 if (submitBtn) submitBtn.textContent = 'Unseal Desk';
                 if (passInput) passInput.setAttribute('autocomplete', 'current-password');
             }
@@ -1147,8 +942,6 @@
             const userInput = document.getElementById('auth-username');
             const passInput = document.getElementById('auth-password');
             const confirmInput = document.getElementById('auth-confirm-password');
-            const vaultInput = document.getElementById('auth-vault-password');
-            const codeInput = document.getElementById('auth-access-code');
             if (!userInput || !passInput) return;
 
             const username = userInput.value.trim();
@@ -1175,49 +968,28 @@
                     showAuthError('Passwords do not match.');
                     return;
                 }
-                const vaultPassword = vaultInput ? vaultInput.value : '';
-                if (vaultPassword.length < 4) {
-                    showAuthError('Access Code Tab Password must be at least 4 characters.');
-                    return;
-                }
-                if (vaultPassword === password) {
-                    showAuthError('Access Code Tab Password must be different from your account password.');
-                    return;
-                }
                 const newUser = {
                     username: username,
-                    password: password,
-                    vaultPassword: vaultPassword,
-                    accessCode: generateAccessCode()
+                    password: password
                 };
                 users.push(newUser);
                 saveStoredUsers(users);
                 isSwitchingAccount = false;
-                completeLogin(newUser.username, false);
+                completeLogin(newUser.username);
                 showToast(`Welcome, ${newUser.username}`);
             } else {
                 if (!existing || existing.password !== password) {
                     showAuthError('Invalid username or password.');
                     return;
                 }
-                if (isSwitchingAccount && existing.username.toLowerCase() !== (currentUser || '').toLowerCase()) {
-                    const enteredCode = codeInput ? codeInput.value.trim().toUpperCase() : '';
-                    if (!enteredCode || enteredCode !== (existing.accessCode || '').toUpperCase()) {
-                        showAuthError('Invalid randomized Access Code for this account.');
-                        return;
-                    }
-                }
                 isSwitchingAccount = false;
-                completeLogin(existing.username, true);
+                completeLogin(existing.username);
                 showToast(`Welcome back, ${existing.username}`);
             }
         }
 
-        function completeLogin(username, rotateCode = false) {
+        function completeLogin(username) {
             currentUser = username;
-            if (rotateCode) {
-                rotateUserAccessCode(username);
-            }
             try {
                 localStorage.setItem(SESSION_STORAGE_KEY, username);
             } catch (err) {
@@ -1248,7 +1020,6 @@
             const userInput = document.getElementById('auth-username');
             const passInput = document.getElementById('auth-password');
             const confirmInput = document.getElementById('auth-confirm-password');
-            const codeInput = document.getElementById('auth-access-code');
             const consentNote = document.getElementById('auth-consent-note');
             const cancelBtn = document.getElementById('auth-cancel-switch-btn');
 
@@ -1257,7 +1028,6 @@
             if (userInput) userInput.value = '';
             if (passInput) passInput.value = '';
             if (confirmInput) confirmInput.value = '';
-            if (codeInput) codeInput.value = '';
             if (consentNote) consentNote.classList.remove('hidden');
             if (cancelBtn) cancelBtn.classList.remove('hidden');
             if (overlay) overlay.classList.remove('hidden');
@@ -1269,13 +1039,11 @@
             const consentNote = document.getElementById('auth-consent-note');
             const cancelBtn = document.getElementById('auth-cancel-switch-btn');
             const errorEl = document.getElementById('auth-error-msg');
-            const codeWrapper = document.getElementById('auth-code-wrapper');
 
             isSwitchingAccount = false;
             if (overlay) overlay.classList.add('hidden');
             if (consentNote) consentNote.classList.add('hidden');
             if (cancelBtn) cancelBtn.classList.add('hidden');
-            if (codeWrapper) codeWrapper.classList.add('hidden');
             if (errorEl) errorEl.classList.add('hidden');
             focusQuillWriter();
         }
