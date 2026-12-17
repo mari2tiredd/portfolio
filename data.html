@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://tbaria.com/projects/persist.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scribeo — Antique Parchment &amp; Ink</title>
+    
+    <!-- Google Fonts: Cinzel (Classical Engraved), EB Garamond (Old-World Book Serif), & Cormorant Garamond (Quill Script) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Crimson+Pro:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=IM+Fell+English:ital@0;1&family=Italianno&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=MedievalSharp&family=Pinyon+Script&family=Playball&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Tangerine:wght@700&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"EB Garamond"', 'Georgia', 'serif'],
+                        serif: ['"Cinzel"', 'Georgia', 'serif'],
+                        quill: ['"Cormorant Garamond"', '"EB Garamond"', 'Georgia', 'serif']
+                    },
+                    colors: {
+                        paper: '#EFE4CE',
+                        card: '#F7EFE0',
+                        ink: '#241811',
+                        'ink-muted': '#685442',
+                        stone: '#C9B79C',
+                        'stone-light': '#E3D4BC',
+                        terracotta: '#842B22',
+                        'terracotta-soft': '#EAD4C8',
+                        sage: '#364F3C',
+                        'sage-soft': '#D6E0D3'
+                    },
+                    boxShadow: {
+                        'sticky': '0 12px 26px -6px rgba(36, 24, 17, 0.18), 0 3px 8px -2px rgba(36, 24, 17, 0.10), inset 0 0 24px rgba(168, 140, 102, 0.14)',
+                        'sticky-hover': '0 18px 34px -6px rgba(36, 24, 17, 0.24), 0 5px 12px -2px rgba(36, 24, 17, 0.12), inset 0 0 24px rgba(168, 140, 102, 0.18)',
+                        'pin': '0 5px 8px rgba(20, 12, 8, 0.42)'
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Aged vellum parchment surface with warm vignette & fine manuscript rules */
+        body {
+            background-color: #EFE4CE;
+            color: #241811;
+            -webkit-font-smoothing: antialiased;
+            background-image:
+                radial-gradient(ellipse at center, rgba(252, 246, 232, 0.45) 0%, rgba(186, 162, 126, 0.28) 100%),
+                radial-gradient(rgba(110, 86, 58, 0.09) 1px, transparent 0),
+                linear-gradient(to bottom, transparent 31px, rgba(162, 138, 106, 0.28) 32px);
+            background-size: 100% 100%, 22px 22px, 100% 32px;
+            background-attachment: fixed;
+        }
+
+        /* Crisp, legible fountain-pen ink effect on warm parchment */
+        .fountain-ink {
+            color: #160D08;
+            font-weight: 600;
+            text-shadow:
+                0 0.75px 0.45px rgba(20, 11, 6, 0.56),
+                0.45px 0 0.55px rgba(54, 28, 14, 0.30),
+                -0.25px 0 0.4px rgba(36, 18, 9, 0.22),
+                0 0 1.65px rgba(28, 15, 8, 0.26);
+            letter-spacing: 0.01em;
+            font-variant-ligatures: common-ligatures;
+        }
+
+        /* Subtle organic ink-flow variation across consecutive strokes */
+        .ink-stroke-rich {
+            color: #0E0804;
+            text-shadow:
+                0 0.9px 0.55px rgba(14, 8, 4, 0.65),
+                0.5px 0.25px 0.7px rgba(52, 25, 12, 0.36),
+                0 0 2px rgba(22, 12, 6, 0.32);
+        }
+
+        .ink-stroke-light {
+            color: #26170F;
+            text-shadow:
+                0 0.55px 0.4px rgba(38, 23, 15, 0.40),
+                0 0 1.2px rgba(46, 26, 15, 0.20);
+        }
+
+        /* Subtle, delicate ink drip on select characters without hurting readability */
+        @keyframes dripSettle {
+            0% {
+                height: 0px;
+                opacity: 0;
+                transform: translateX(-50%) scale(0.4, 0.2);
+            }
+            45% {
+                opacity: 0.92;
+            }
+            100% {
+                height: var(--drip-len, 5px);
+                opacity: 0.88;
+                transform: translateX(-50%) scale(1, 1);
+            }
+        }
+
+        .ink-drip {
+            position: relative;
+            display: inline-block;
+        }
+
+        /* Tapered ink neck wicking down from the letter stroke */
+        .ink-drip::before {
+            content: '';
+            position: absolute;
+            left: var(--drip-x, 52%);
+            top: var(--drip-top, 70%);
+            width: calc(var(--drip-width, 2.5px) * 1.05);
+            height: calc(var(--drip-len, 6px) * 0.74);
+            border-radius: 50% 50% 40% 40%;
+            background: radial-gradient(
+                ellipse at top,
+                rgba(16, 8, 4, 0.92) 0%,
+                rgba(30, 15, 7, 0.64) 75%,
+                transparent 100%
+            );
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+
+        /* Teardrop ink bead pooling softly at the tip */
+        .ink-drip::after {
+            content: '';
+            position: absolute;
+            left: var(--drip-x, 52%);
+            top: var(--drip-top, 72%);
+            width: var(--drip-width, 2.5px);
+            height: var(--drip-len, 6px);
+            border-radius: 45% 45% 50% 50% / 28% 28% 72% 72%;
+            background:
+                radial-gradient(circle at 38% 80%, rgba(78, 44, 24, 0.42) 0%, transparent 48%),
+                linear-gradient(
+                    to bottom,
+                    rgba(18, 9, 4, 0.90) 0%,
+                    rgba(14, 7, 3, 0.96) 65%,
+                    rgba(10, 5, 2, 0.98) 100%
+                );
+            box-shadow: 0 1.2px 2px rgba(24, 12, 6, 0.38);
+            transform: translateX(-50%);
+            animation: dripSettle 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            pointer-events: none;
+        }
+
+        /* Quill feather positioning & blinking typing cursor */
+        #quill-feather {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 25;
+            transform-origin: 5% 92%;
+            transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1);
+            filter: drop-shadow(0 6px 8px rgba(36, 24, 17, 0.18));
+        }
+
+        @keyframes cursorBlink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        .blinking-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.05em;
+            vertical-align: -0.14em;
+            margin-left: 1px;
+            border-radius: 1px;
+            animation: cursorBlink 0.95s infinite;
+            transition: opacity 0.15s ease;
+        }
+
+        /* Selectable Official & Signature Scribeo Typefaces */
+        .font-style-quill {
+            font-family: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+        }
+        .font-style-garamond {
+            font-family: "EB Garamond", Georgia, serif;
+        }
+        .font-style-fell {
+            font-family: "IM Fell English", Georgia, serif;
+        }
+        .font-style-baskerville {
+            font-family: "Libre Baskerville", Georgia, serif;
+            font-size: 0.88em;
+        }
+        .font-style-playfair {
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 0.92em;
+        }
+        .font-style-crimson {
+            font-family: "Crimson Pro", Georgia, serif;
+        }
+        .font-style-cinzel {
+            font-family: "Cinzel", Georgia, serif;
+            font-size: 0.84em;
+            letter-spacing: 0.05em;
+        }
+        .font-style-pinyon {
+            font-family: "Pinyon Script", "Cormorant Garamond", cursive;
+            font-size: 1.24em;
+            line-height: 1.45;
+        }
+        .font-style-greatvibes {
+            font-family: "Great Vibes", "Cormorant Garamond", cursive;
+            font-size: 1.22em;
+            line-height: 1.45;
+        }
+        .font-style-alexbrush {
+            font-family: "Alex Brush", "Cormorant Garamond", cursive;
+            font-size: 1.20em;
+            line-height: 1.42;
+        }
+        .font-style-italianno {
+            font-family: "Italianno", "Cormorant Garamond", cursive;
+            font-size: 1.38em;
+            line-height: 1.35;
+        }
+        .font-style-playball {
+            font-family: "Playball", "Cormorant Garamond", cursive;
+            font-size: 1.06em;
+        }
+        .font-style-tangerine {
+            font-family: "Tangerine", "Cormorant Garamond", cursive;
+            font-size: 1.38em;
+            line-height: 1.35;
+        }
+        .font-style-unifraktur {
+            font-family: "UnifrakturMaguntia", Georgia, serif;
+            font-size: 1.04em;
+        }
+
+        /* Custom Scribeo Signature Typefaces */
+        .font-style-scribeo-copperplate {
+            font-family: "Great Vibes", "Pinyon Script", cursive;
+            font-size: 1.24em;
+            line-height: 1.45;
+            letter-spacing: 0.025em;
+            transform: skewX(-4deg);
+            display: inline-block;
+        }
+        .font-style-scribeo-uncial {
+            font-family: "MedievalSharp", "IM Fell English", serif;
+            font-size: 0.94em;
+            letter-spacing: 0.035em;
+        }
+        .font-style-scribeo-broadnib {
+            font-family: "IM Fell English", "Cormorant Garamond", serif;
+            font-style: italic;
+            letter-spacing: 0.015em;
+            font-weight: 600;
+        }
+        .font-style-scribeo-chancery {
+            font-family: "Cormorant Garamond", Georgia, serif;
+            font-style: italic;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            font-size: 1.06em;
+        }
+
+        /* Stamp + Pushpin drop animation when Enter is pressed */
+        @keyframes stampNote {
+            0% {
+                opacity: 0;
+                transform: scale(1.09) translateY(-14px) rotate(0deg);
+            }
+            65% {
+                opacity: 1;
+                transform: scale(0.985) translateY(2px) rotate(var(--note-tilt, 0deg));
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0) rotate(var(--note-tilt, 0deg));
+            }
+        }
+
+        @keyframes dropPin {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -18px) scale(1.45);
+            }
+            70% {
+                opacity: 1;
+                transform: translate(-50%, 1px) scale(0.95);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, 0) scale(1);
+            }
+        }
+
+        .sticky-note {
+            transform: rotate(var(--note-tilt, 0deg));
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+        }
+
+        .sticky-note.is-new {
+            animation: stampNote 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .sticky-note.is-new .pushpin {
+            animation: dropPin 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+        }
+
+        .sticky-note:hover {
+            transform: rotate(0deg) translateY(-3px) scale(1.01);
+            z-index: 15;
+        }
+
+        /* Antique Wax-Seal Pushpin head */
+        .pushpin {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            z-index: 20;
+            box-shadow: 0 5px 9px rgba(24, 14, 8, 0.42), inset 0 2px 3px rgba(255, 244, 224, 0.48), inset 0 -2px 3px rgba(20, 10, 6, 0.45);
+            border: 1px solid rgba(58, 24, 16, 0.35);
+        }
+
+        .pushpin::after {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: 14px;
+            height: 14px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 240, 215, 0.38);
+            background: radial-gradient(circle at 30% 30%, rgba(255, 245, 228, 0.45), transparent 65%);
+        }
+
+        .pushpin-terracotta {
+            background: radial-gradient(circle at 35% 30%, #A93B2E, #842B22 68%, #571812 100%);
+        }
+
+        .pushpin-sage {
+            background: radial-gradient(circle at 35% 30%, #4E6F56, #364F3C 68%, #1F3023 100%);
+        }
+
+        .pushpin::after {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 5px;
+            width: 6px;
+            height: 6px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.65);
+        }
+
+        .pushpin-terracotta {
+            background: radial-gradient(circle at 35% 30%, #C85B48, #9E3E2E 70%, #6D261A 100%);
+        }
+
+        .pushpin-sage {
+            background: radial-gradient(circle at 35% 30%, #5F8A70, #3E5E4B 70%, #263D2F 100%);
+        }
+
+        /* Hide scrollbars cleanly on horizontal tab strip */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Custom paper checkbox */
+        .editorial-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 17px;
+            height: 17px;
+            border: 1.5px solid #B5AA99;
+            border-radius: 5px;
+            background-color: #FCF9F2;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+
+        .editorial-checkbox:hover {
+            border-color: #221C18;
+        }
+
+        .editorial-checkbox.personal:checked {
+            background-color: #9E3E2E;
+            border-color: #9E3E2E;
+        }
+
+        .editorial-checkbox.student:checked {
+            background-color: #3E5E4B;
+            border-color: #3E5E4B;
+        }
+
+        .editorial-checkbox:checked::after {
+            content: '';
+            width: 4px;
+            height: 8px;
+            border: solid #FCF9F2;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+            margin-bottom: 1px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-terracotta-soft selection:text-ink">
+
+    <!-- Top Header & Navigation Tabs -->
+    <header class="sticky top-0 z-40 bg-paper/92 backdrop-blur-md border-b border-stone shadow-[0_2px_12px_rgba(36,24,17,0.06)]">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Wordmark with Antique Nib Crest -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-ink text-card border border-stone flex items-center justify-center shadow-sm">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
+                        <line x1="16" y1="8" x2="2" y2="22" />
+                        <line x1="17.5" y1="15" x2="9" y2="15" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-serif text-xl sm:text-2xl font-semibold tracking-[0.08em] uppercase text-ink leading-none">Scribeo</h1>
+                    <p class="text-[11px] italic text-ink-muted tracking-wide mt-0.5">Parchment &amp; Quill Folio</p>
+                </div>
+            </div>
+
+            <!-- Tabs + "New note +" Action -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <nav id="tabs-container" aria-label="Note Boards" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-[68vw] sm:max-w-xl py-0.5"></nav>
+
+                <button
+                    type="button"
+                    onclick="openNewTabModal()"
+                    class="px-3.5 py-1.5 rounded-lg text-sm font-medium text-card bg-ink hover:bg-ink/90 border border-stone/40 shadow-sm transition-all flex items-center gap-1.5"
+                >
+                    <span>New note</span>
+                    <span class="text-terracotta-soft font-semibold">+</span>
+                </button>
+
+                <!-- Active Scribe Badge & Switch Accounts -->
+                <div id="user-session-badge" class="hidden items-center gap-2 pl-2 ml-1 border-l border-stone">
+                    <span class="text-xs italic text-ink-muted hidden md:inline">Scribe: <strong id="current-username-label" class="font-semibold text-ink not-italic"></strong></span>
+                    <button
+                        type="button"
+                        onclick="openAccessCodeModal()"
+                        title="Open your private rotating Access Code tab"
+                        class="px-2.5 py-1 rounded-lg text-xs font-medium text-ink bg-card hover:bg-stone-light/80 border border-stone/80 transition-colors"
+                    >
+                        Access Code
+                    </button>
+                    <button
+                        type="button"
+                        onclick="openSwitchAccountModal()"
+                        title="Switch to another scribe's account"
+                        class="px-2.5 py-1 rounded-lg text-xs font-medium text-ink-muted hover:text-terracotta hover:bg-terracotta-soft/60 border border-stone/70 transition-colors"
+                    >
+                        Switch Accounts
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inline Naming Bar for Creating a Custom Tab -->
+        <div id="new-tab-bar" class="hidden border-t border-stone bg-card/95 shadow-sm">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 flex-1 min-w-[240px]">
+                    <span class="text-sm italic text-ink whitespace-nowrap">Title your new folio:</span>
+                    <input
+                        id="new-tab-title-input"
+                        type="text"
+                        maxlength="32"
+                        placeholder="e.g., Cooking recipes"
+                        class="w-full max-w-xs bg-paper border border-stone rounded-lg px-3 py-1.5 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none focus:border-terracotta"
+                    >
+                </div>
+                <div class="flex items-center gap-2">
+                    <button
+                        type="button"
+                        onclick="createCustomTab()"
+                        class="px-3.5 py-1.5 rounded-lg text-sm font-medium bg-terracotta text-card hover:opacity-95 transition-opacity"
+                    >
+                        Create &amp; Open
+                    </button>
+                    <button
+                        type="button"
+                        onclick="closeNewTabModal()"
+                        class="px-2.5 py-1.5 rounded-lg text-sm text-ink-muted hover:text-ink hover:bg-stone-light transition-colors"
+                    >
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Open Parchment Writing Desk & Pinned Notes Board -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-16">
+        
+        <!-- Open Parchment Quill Writing Surface with Classic Corner Flourishes -->
+        <section
+            id="quill-desk"
+            onclick="focusQuillWriter()"
+            class="relative max-w-3xl mx-auto pt-7 pb-5 px-4 sm:px-7 cursor-text border-y border-stone/70 bg-card/35 rounded-sm"
+        >
+            <!-- Classical Ornamental Corner Brackets -->
+            <span aria-hidden="true" class="pointer-events-none absolute top-1.5 left-1.5 w-3.5 h-3.5 border-t border-l border-ink-muted/50"></span>
+            <span aria-hidden="true" class="pointer-events-none absolute top-1.5 right-1.5 w-3.5 h-3.5 border-t border-r border-ink-muted/50"></span>
+            <span aria-hidden="true" class="pointer-events-none absolute bottom-1.5 left-1.5 w-3.5 h-3.5 border-b border-l border-ink-muted/50"></span>
+            <span aria-hidden="true" class="pointer-events-none absolute bottom-1.5 right-1.5 w-3.5 h-3.5 border-b border-r border-ink-muted/50"></span>
+
+            <!-- Illustrated Ink Feather Quill Tracking the Cursor -->
+            <div id="quill-feather" aria-hidden="true" class="w-16 h-20 select-none">
+                <svg viewBox="0 0 80 96" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full overflow-visible">
+                    <!-- Feather Plume Silhouette -->
+                    <path
+                        d="M68 6C52 10 33 24 22 43C15 55 11 66 8 76L14 78C23 73 35 67 46 57C61 43 71 23 73 8C73.3 6.2 70.5 5.4 68 6Z"
+                        fill="#FCF9F2"
+                        stroke="#4A3E35"
+                        stroke-width="1.5"
+                    />
+                    <!-- Soft Warm Plume Shading -->
+                    <path
+                        d="M69 7C55 15 39 30 27 48C20 58 15 68 12 76C22 72 34 66 45 56C60 42 70 22 72 8"
+                        fill="#EAE0CE"
+                        fill-opacity="0.65"
+                    />
+                    <!-- Delicate Feather Barb Notches -->
+                    <path d="M46 21L41 29M34 31L30 40M23 44L20 52M57 38L47 41M46 50L36 52M34 61L24 62" stroke="#8C7B6B" stroke-width="1.1" stroke-linecap="round"/>
+                    <!-- Central Rachis Shaft -->
+                    <path
+                        d="M69 8C51 22 31 44 13 73L5 86"
+                        stroke="#2E241E"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                    />
+                    <!-- Fountain Nib Tip Dipped in Ink -->
+                    <path
+                        d="M9 79L4 88L12 83Z"
+                        fill="#1B1410"
+                    />
+                    <circle cx="4" cy="88" r="1.4" fill="#842B22" />
+                </svg>
+            </div>
+
+            <!-- Live Fountain-Pen Ink Output -->
+            <div id="live-ink-container" class="font-style-quill text-2xl sm:text-[29px] font-medium leading-relaxed break-words min-h-[52px]">
+                <span id="ink-stream" class="fountain-ink"></span><span id="nib-caret" class="inline-flex items-center align-baseline"><span id="cursor-line" class="blinking-cursor bg-terracotta"></span></span><span id="ink-placeholder" class="text-ink-muted/65 italic select-none ml-1.5">Set quill to parchment and begin writing...</span>
+            </div>
+
+            <!-- Hidden Native Textarea Capturing Keystrokes -->
+            <textarea
+                id="note-body"
+                rows="2"
+                aria-label="Write a note"
+                class="sr-only"
+            ></textarea>
+
+            <!-- Minimalist Quill Controls & Metadata Strip -->
+            <div
+                onclick="event.stopPropagation()"
+                class="mt-5 pt-3 border-t border-stone/70 flex flex-wrap items-center justify-between gap-3"
+            >
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <button
+                        type="button"
+                        onclick="insertLinePrefix('• ')"
+                        title="Add bullet point"
+                        class="px-2.5 py-1 rounded-md text-sm font-medium text-ink-muted hover:text-ink hover:bg-stone-light/80 transition-colors"
+                    >
+                        • Bullet
+                    </button>
+                    <button
+                        type="button"
+                        onclick="insertLinePrefix('[ ] ')"
+                        title="Add checklist item"
+                        class="px-2.5 py-1 rounded-md text-sm font-medium text-ink-muted hover:text-ink hover:bg-stone-light/80 transition-colors"
+                    >
+                        ☐ Task
+                    </button>
+                    <select
+                        id="font-selector"
+                        onchange="changeQuillFont(this.value)"
+                        aria-label="Select ink script font"
+                        title="Choose official or Scribeo signature typeface"
+                        class="bg-card/80 border border-stone hover:border-ink-muted focus:border-terracotta rounded-md px-2 py-1 text-xs sm:text-sm text-ink focus:outline-none cursor-pointer transition-colors max-w-[190px] sm:max-w-[220px]"
+                    >
+                        <optgroup label="Official Classic &amp; Serif Fonts">
+                            <option value="font-style-quill">Cormorant Garamond</option>
+                            <option value="font-style-garamond">EB Garamond</option>
+                            <option value="font-style-fell">IM Fell English</option>
+                            <option value="font-style-baskerville">Libre Baskerville</option>
+                            <option value="font-style-playfair">Playfair Display</option>
+                            <option value="font-style-crimson">Crimson Pro</option>
+                            <option value="font-style-cinzel">Cinzel</option>
+                        </optgroup>
+                        <optgroup label="Official Calligraphy &amp; Script Fonts">
+                            <option value="font-style-pinyon">Pinyon Script</option>
+                            <option value="font-style-greatvibes">Great Vibes</option>
+                            <option value="font-style-alexbrush">Alex Brush</option>
+                            <option value="font-style-italianno">Italianno</option>
+                            <option value="font-style-tangerine">Tangerine</option>
+                            <option value="font-style-playball">Playball</option>
+                            <option value="font-style-unifraktur">UnifrakturMaguntia</option>
+                        </optgroup>
+                        <optgroup label="Scribeo Signature Creations">
+                            <option value="font-style-scribeo-copperplate">Scribeo Copperplate</option>
+                            <option value="font-style-scribeo-uncial">Scribeo Royal Uncial</option>
+                            <option value="font-style-scribeo-broadnib">Scribeo Archival Broad-Nib</option>
+                            <option value="font-style-scribeo-chancery">Scribeo Velvet Chancery</option>
+                        </optgroup>
+                    </select>
+                    <input
+                        id="note-tag"
+                        type="text"
+                        maxlength="24"
+                        placeholder="#index"
+                        class="w-24 sm:w-28 bg-transparent border border-transparent hover:border-stone focus:border-stone focus:bg-card rounded-md px-2 py-1 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none transition-colors"
+                    >
+                    <div id="author-field-wrapper" class="hidden items-center">
+                        <input
+                            id="note-author"
+                            type="text"
+                            maxlength="24"
+                            placeholder="Scribe's name"
+                            class="w-28 sm:w-32 bg-transparent border border-transparent hover:border-stone focus:border-sage focus:bg-card rounded-md px-2 py-1 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none transition-colors"
+                        >
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <span class="hidden sm:inline text-xs italic text-ink-muted">Enter to seal · Shift+Enter for new line</span>
+                    <button
+                        id="submit-btn"
+                        type="button"
+                        onclick="handleCreateNote()"
+                        class="px-4 py-1.5 rounded-lg text-sm font-medium text-card bg-terracotta hover:opacity-95 active:scale-[0.99] transition-all shadow-sm flex items-center gap-1.5"
+                    >
+                        <span>Pin Parchment</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Clear Board Toolbar (Appears Once Notes Are Pinned) -->
+        <div id="board-toolbar" class="hidden items-center justify-between gap-3 mt-8 mb-5 pt-4 border-t border-stone/70">
+            <div class="relative flex-1 max-w-xs">
+                <input
+                    id="search-input"
+                    type="text"
+                    oninput="renderFeed()"
+                    placeholder="Search pinned folios..."
+                    class="w-full bg-card/85 border border-stone rounded-lg pl-8 pr-3 py-1.5 text-sm text-ink placeholder:text-ink-muted/65 focus:outline-none focus:border-terracotta"
+                >
+                <svg class="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8" />
+                    <path stroke-linecap="round" d="M21 21l-4.35-4.35" />
+                </svg>
+            </div>
+            <button
+                type="button"
+                onclick="clearBoard()"
+                class="text-sm italic text-ink-muted hover:text-terracotta px-2.5 py-1 rounded-md hover:bg-terracotta-soft/60 transition-colors"
+            >
+                Clear desk
+            </button>
+        </div>
+
+        <!-- Pinned Sticky Notes Board -->
+        <section
+            id="notes-feed"
+            aria-label="Pinned Notes Board"
+            class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-start"
+        ></section>
+    </main>
+
+    <!-- Antique Parchment Login & Registration Gate Modal -->
+    <div id="auth-overlay" class="fixed inset-0 z-50 flex items-center justify-center px-4 bg-[#241811]/65 backdrop-blur-sm">
+        <div class="relative w-full max-w-md bg-card border border-stone rounded-md p-6 sm:p-8 shadow-sticky">
+            <!-- Classical Ornamental Corner Brackets -->
+            <span aria-hidden="true" class="pointer-events-none absolute top-2 left-2 w-4 h-4 border-t border-l border-ink-muted/60"></span>
+            <span aria-hidden="true" class="pointer-events-none absolute top-2 right-2 w-4 h-4 border-t border-r border-ink-muted/60"></span>
+            <span aria-hidden="true" class="pointer-events-none absolute bottom-2 left-2 w-4 h-4 border-b border-l border-ink-muted/60"></span>
+            <span aria-hidden="true" class="pointer-events-none absolute bottom-2 right-2 w-4 h-4 border-b border-r border-ink-muted/60"></span>
+
+            <!-- Wax Seal Crest -->
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-12 h-12 rounded-full bg-terracotta text-card border border-stone flex items-center justify-center shadow-pin mb-3">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
+                        <line x1="16" y1="8" x2="2" y2="22" />
+                        <line x1="17.5" y1="15" x2="9" y2="15" />
+                    </svg>
+                </div>
+                <h2 class="font-serif text-2xl font-semibold tracking-[0.08em] uppercase text-ink">Scribeo</h2>
+                <p id="auth-subtitle" class="text-sm italic text-ink-muted mt-1">Sign the ledger to open your personal desk</p>
+            </div>
+
+            <!-- Sign In / Create Account Mode Switch -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 bg-paper border border-stone rounded-lg mb-5">
+                <button
+                    type="button"
+                    id="auth-tab-login"
+                    onclick="setAuthMode('login')"
+                    class="py-1.5 rounded-md text-sm font-medium bg-terracotta-soft text-terracotta border border-terracotta/30 transition-all"
+                >
+                    Sign In
+                </button>
+                <button
+                    type="button"
+                    id="auth-tab-register"
+                    onclick="setAuthMode('register')"
+                    class="py-1.5 rounded-md text-sm font-medium text-ink-muted hover:text-ink border border-transparent transition-all"
+                >
+                    Create Account
+                </button>
+            </div>
+
+            <!-- Username & Password Form -->
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <p id="auth-consent-note" class="hidden text-xs italic text-ink-muted bg-paper border border-stone rounded-md px-3 py-2 text-center">
+                    Only switch accounts with the owner's permission. Enter their username and password below.
+                </p>
+                <div>
+                    <label for="auth-username" class="block text-xs uppercase tracking-wider text-ink-muted font-medium mb-1">Username</label>
+                    <input
+                        id="auth-username"
+                        type="text"
+                        autocomplete="username"
+                        maxlength="28"
+                        required
+                        placeholder="Enter your scribe username"
+                        class="w-full bg-paper border border-stone rounded-lg px-3.5 py-2 text-base text-ink placeholder:text-ink-muted/55 focus:outline-none focus:border-terracotta"
+                    >
+                </div>
+
+                <div>
+                    <label for="auth-password" class="block text-xs uppercase tracking-wider text-ink-muted font-medium mb-1">Password</label>
+                    <input
+                        id="auth-password"
+                        type="password"
+                        autocomplete="current-password"
+                        maxlength="64"
+                        required
+                        placeholder="Enter your password"
+                        class="w-full bg-paper border border-stone rounded-lg px-3.5 py-2 text-base text-ink placeholder:text-ink-muted/55 focus:outline-none focus:border-terracotta"
+                    >
+                </div>
+
+                <!-- Separate Vault Password (Registration Only) -->
+                <div id="auth-vault-wrapper" class="hidden">
+                    <label for="auth-vault-password" class="block text-xs uppercase tracking-wider text-ink-muted font-medium mb-1">Access Code Tab Password (Must Differ)</label>
+                    <input
+                        id="auth-vault-password"
+                        type="password"
+                        autocomplete="new-password"
+                        maxlength="64"
+                        placeholder="Separate password for your rotating code"
+                        class="w-full bg-paper border border-stone rounded-lg px-3.5 py-2 text-base text-ink placeholder:text-ink-muted/55 focus:outline-none focus:border-terracotta"
+                    >
+                </div>
+
+                <!-- Rotating Access Code (Required When Switching Accounts) -->
+                <div id="auth-code-wrapper" class="hidden">
+                    <label for="auth-access-code" class="block text-xs uppercase tracking-wider text-ink-muted font-medium mb-1">Randomized Access Code</label>
+                    <input
+                        id="auth-access-code"
+                        type="text"
+                        autocomplete="off"
+                        maxlength="12"
+                        placeholder="e.g. A7K9-42"
+                        class="w-full bg-paper border border-stone rounded-lg px-3.5 py-2 text-base font-mono tracking-widest uppercase text-ink placeholder:text-ink-muted/55 focus:outline-none focus:border-terracotta"
+                    >
+                </div>
+
+                <div id="auth-confirm-wrapper" class="hidden">
+                    <label for="auth-confirm-password" class="block text-xs uppercase tracking-wider text-ink-muted font-medium mb-1">Confirm Password</label>
+                    <input
+                        id="auth-confirm-password"
+                        type="password"
+                        autocomplete="new-password"
+                        maxlength="64"
+                        placeholder="Re-enter your password"
+                        class="w-full bg-paper border border-stone rounded-lg px-3.5 py-2 text-base text-ink placeholder:text-ink-muted/55 focus:outline-none focus:border-terracotta"
+                    >
+                </div>
+
+                <p id="auth-error-msg" class="hidden text-xs font-medium text-terracotta bg-terracotta-soft/70 border border-terracotta/30 rounded-md px-3 py-2"></p>
+
+                <button
+                    type="submit"
+                    id="auth-submit-btn"
+                    class="w-full py-2.5 rounded-lg text-sm font-medium text-card bg-terracotta hover:opacity-95 active:scale-[0.99] transition-all shadow-sm"
+                >
+                    Unseal Desk
+                </button>
+                <button
+                    type="button"
+                    id="auth-cancel-switch-btn"
+                    onclick="closeSwitchAccountModal()"
+                    class="hidden w-full py-2 rounded-lg text-xs font-medium text-ink-muted hover:text-ink hover:bg-stone-light/70 border border-stone/70 transition-colors"
+                >
+                    Stay on my account
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal for Deleting a Note Tab -->
+    <div id="delete-tab-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4 bg-[#241811]/60 backdrop-blur-sm">
+        <div class="relative w-full max-w-sm bg-card border border-stone rounded-md p-6 shadow-sticky text-center">
+            <span aria-hidden="true" class="pointer-events-none absolute top-2 left-2 w-3.5 h-3.5 border-t border-l border-ink-muted/55"></span>
+            <span aria-hidden="true" class="pointer-events-none absolute top-2 right-2 w-3.5 h-3.5 border-t border-r border-ink-muted/55"></span>
+            <span aria-hidden="true" class="pointer-events-none absolute bottom-2 left-2 w-3.5 h-3.5 border-b border-l border-ink-muted/55"></span>
+            <span aria-hidden="true" class="pointer-events-none absolute bottom-2 right-2 w-3.5 h-3.5 border-b border-r border-ink-muted/55"></span>
+
+            <h3 class="font-serif text-lg font-semibold tracking-wide text-ink">Are you sure?</h3>
+            <p class="text-sm italic text-ink-muted mt-2">
+                Removing <strong id="delete-tab-name" class="text-ink not-italic font-semibold"></strong> will also remove all notes pinned inside it.
+            </p>
+            <div class="mt-5 flex items-center justify-center gap-2.5">
+                <button
+                    type="button"
+                    onclick="closeDeleteTabModal()"
+                    class="px-4 py-1.5 rounded-lg text-sm font-medium text-ink-muted hover:text-ink hover:bg-stone-light/80 border border-stone transition-colors"
+                >
+                    Cancel
+                </button>
+                <button
+                    type="button"
+                    onclick="confirmDeleteCustomTab()"
+                    class="px-4 py-1.5 rounded-lg text-sm font-medium text-card bg-terracotta hover:opacity-95 transition-opacity shadow-sm"
+                >
+                    Yes, Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Private Rotating Access Code Vault Modal -->
+    <div id="access-code-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4 bg-[#241811]/65 backdrop-blur-sm">
+        <div class="relative w-full max-w-sm bg-card border border-stone rounded-md p-6 shadow-sticky text-center">
+            <span aria-hidden="true" class="pointer-events-none absolute top-2 left-2 w-3.5 h-3.5 border-t border-l border-ink-muted/55"></span>
+            <span aria-hidden="true" class="pointer-events-none absolute top-2 right-2 w-3.5 h-3.5 border-t border-r border-ink-muted/55"></span>
+            <span aria-hidden="true" class="pointer-events-none absolute bottom-2 left-2 w-3.5 h-3.5 border-b border-l border-ink-muted/55"></span>
+            <span aria-hidden="true" class="pointer-events-none absolute bottom-2 right-2 w-3.5 h-3.5 border-b border-r border-ink-muted/55"></span>
+
+            <h3 class="font-serif text-lg font-semibold tracking-wide text-ink">Personal Access Code</h3>
+
+            <!-- Locked State: Requires Separate Vault Password -->
+            <form id="access-code-unlock-form" onsubmit="unlockAccessCodeTab(event)" class="mt-3 space-y-3">
+                <p class="text-xs italic text-ink-muted">
+                    Enter your separate <strong>Access Code Password</strong> (different from your account password) to view your rotating code.
+                </p>
+                <input
+                    id="vault-unlock-input"
+                    type="password"
+                    required
+                    placeholder="Access Code Password"
+                    class="w-full bg-paper border border-stone rounded-lg px-3 py-2 text-sm text-ink placeholder:text-ink-muted/55 focus:outline-none focus:border-terracotta"
+                >
+                <p id="vault-unlock-error" class="hidden text-xs font-medium text-terracotta bg-terracotta-soft/70 border border-terracotta/30 rounded-md px-3 py-1.5"></p>
+                <div class="flex items-center justify-center gap-2 pt-1">
+                    <button
+                        type="button"
+                        onclick="closeAccessCodeModal()"
+                        class="px-4 py-1.5 rounded-lg text-sm font-medium text-ink-muted hover:text-ink hover:bg-stone-light/80 border border-stone transition-colors"
+                    >
+                        Close
+                    </button>
+                    <button
+                        type="submit"
+                        class="px-4 py-1.5 rounded-lg text-sm font-medium text-card bg-terracotta hover:opacity-95 transition-opacity shadow-sm"
+                    >
+                        Unlock Code
+                    </button>
+                </div>
+            </form>
+
+            <!-- Unlocked State: Displays Rotating Login Code -->
+            <div id="access-code-display-panel" class="hidden mt-4 space-y-3">
+                <p class="text-xs italic text-ink-muted">
+                    Share this code only when consenting to an account switch. It changes every time you log in.
+                </p>
+                <div class="bg-paper border border-stone rounded-lg py-3 px-4">
+                    <div id="current-access-code-value" class="font-mono text-2xl font-bold tracking-[0.2em] text-terracotta select-all">------</div>
+                </div>
+                <div class="flex items-center justify-center gap-2 pt-1">
+                    <button
+                        type="button"
+                        onclick="copyAccessCode()"
+                        class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-ink bg-paper hover:bg-stone-light/80 border border-stone transition-colors"
+                    >
+                        Copy Code
+                    </button>
+                    <button
+                        type="button"
+                        onclick="closeAccessCodeModal()"
+                        class="px-4 py-1.5 rounded-lg text-xs font-medium text-card bg-ink hover:bg-ink/90 transition-colors"
+                    >
+                        Lock &amp; Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Non-blocking Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        const USERS_STORAGE_KEY = 'scribeo_users_v1';
+        const SESSION_STORAGE_KEY = 'scribeo_active_user_v1';
+        const FONT_STORAGE_KEY = 'scribeo_selected_font_v1';
+        const SHARED_STUDENT_NOTES_KEY = 'scribeo_shared_student_notes_v1';
+
+        const DEFAULT_TABS = [
+            { id: 'personal', label: 'Personal', accent: 'terracotta', builtIn: true },
+            { id: 'student', label: 'Student Commons', accent: 'sage', builtIn: true }
+        ];
+
+        const FONT_CLASSES = [
+            'font-style-quill',
+            'font-style-garamond',
+            'font-style-fell',
+            'font-style-baskerville',
+            'font-style-playfair',
+            'font-style-crimson',
+            'font-style-cinzel',
+            'font-style-pinyon',
+            'font-style-greatvibes',
+            'font-style-alexbrush',
+            'font-style-italianno',
+            'font-style-tangerine',
+            'font-style-playball',
+            'font-style-unifraktur',
+            'font-style-scribeo-copperplate',
+            'font-style-scribeo-uncial',
+            'font-style-scribeo-broadnib',
+            'font-style-scribeo-chancery'
+        ];
+
+        const PAPER_TINTS = [
+            'bg-[#F8F0DF]',
+            'bg-[#F4EAD5]',
+            'bg-[#EFE3CA]',
+            'bg-[#F6EDDA]'
+        ];
+
+        const NOTE_TILTS = [-1.4, 1.1, -0.8, 1.5, -1.1, 0.7];
+
+        let customTabs = [];
+        let activeTab = 'personal';
+        let selectedFont = 'font-style-quill';
+        let notes = [];
+        let lastCreatedNoteId = null;
+        let currentUser = null;
+        let authMode = 'login';
+        let isSwitchingAccount = false;
+        let pendingDeleteTabId = null;
+
+        function generateAccessCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let part1 = '';
+            let part2 = '';
+            for (let i = 0; i < 4; i++) {
+                part1 += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            for (let i = 0; i < 2; i++) {
+                part2 += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return `${part1}-${part2}`;
+        }
+
+        function rotateUserAccessCode(username) {
+            const users = getStoredUsers();
+            const idx = users.findIndex(u => u.username.toLowerCase() === username.toLowerCase());
+            if (idx === -1) return null;
+            const newCode = generateAccessCode();
+            users[idx].accessCode = newCode;
+            saveStoredUsers(users);
+            return newCode;
+        }
+
+        function openAccessCodeModal() {
+            const modal = document.getElementById('access-code-modal');
+            const unlockForm = document.getElementById('access-code-unlock-form');
+            const displayPanel = document.getElementById('access-code-display-panel');
+            const unlockInput = document.getElementById('vault-unlock-input');
+            const errorEl = document.getElementById('vault-unlock-error');
+            if (!modal || !unlockForm || !displayPanel) return;
+
+            unlockForm.classList.remove('hidden');
+            displayPanel.classList.add('hidden');
+            if (unlockInput) unlockInput.value = '';
+            if (errorEl) errorEl.classList.add('hidden');
+            modal.classList.remove('hidden');
+            if (unlockInput) setTimeout(() => unlockInput.focus(), 40);
+        }
+
+        function closeAccessCodeModal() {
+            const modal = document.getElementById('access-code-modal');
+            if (modal) modal.classList.add('hidden');
+            focusQuillWriter();
+        }
+
+        function unlockAccessCodeTab(event) {
+            event.preventDefault();
+            const unlockInput = document.getElementById('vault-unlock-input');
+            const errorEl = document.getElementById('vault-unlock-error');
+            const unlockForm = document.getElementById('access-code-unlock-form');
+            const displayPanel = document.getElementById('access-code-display-panel');
+            const codeValueEl = document.getElementById('current-access-code-value');
+            if (!unlockInput || !currentUser) return;
+
+            const users = getStoredUsers();
+            const user = users.find(u => u.username.toLowerCase() === currentUser.toLowerCase());
+            if (!user) return;
+
+            const expectedVaultPass = user.vaultPassword || '';
+            if (!expectedVaultPass || unlockInput.value !== expectedVaultPass) {
+                if (errorEl) {
+                    errorEl.textContent = 'Incorrect Access Code Password.';
+                    errorEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (!user.accessCode) {
+                rotateUserAccessCode(user.username);
+            }
+            const refreshed = getStoredUsers().find(u => u.username.toLowerCase() === currentUser.toLowerCase());
+            if (codeValueEl && refreshed) {
+                codeValueEl.textContent = refreshed.accessCode;
+            }
+            if (unlockForm) unlockForm.classList.add('hidden');
+            if (displayPanel) displayPanel.classList.remove('hidden');
+        }
+
+        function copyAccessCode() {
+            const codeValueEl = document.getElementById('current-access-code-value');
+            if (!codeValueEl) return;
+            const temp = document.createElement('textarea');
+            temp.value = codeValueEl.textContent.trim();
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('Copied access code');
+            } catch (err) {
+                showToast('Could not copy code');
+            }
+            document.body.removeChild(temp);
+        }
+
+        function getUserNotesKey(username) {
+            return `scribeo_notes_user_${username.toLowerCase()}`;
+        }
+
+        function getUserTabsKey(username) {
+            return `scribeo_tabs_user_${username.toLowerCase()}`;
+        }
+
+        function getStoredUsers() {
+            try {
+                const raw = localStorage.getItem(USERS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (err) {
+                return [];
+            }
+        }
+
+        function saveStoredUsers(users) {
+            try {
+                localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+            } catch (err) {
+                console.warn('Could not save users:', err);
+            }
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            const loginTab = document.getElementById('auth-tab-login');
+            const registerTab = document.getElementById('auth-tab-register');
+            const confirmWrapper = document.getElementById('auth-confirm-wrapper');
+            const vaultWrapper = document.getElementById('auth-vault-wrapper');
+            const codeWrapper = document.getElementById('auth-code-wrapper');
+            const subtitle = document.getElementById('auth-subtitle');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const errorEl = document.getElementById('auth-error-msg');
+            const passInput = document.getElementById('auth-password');
+            const consentNote = document.getElementById('auth-consent-note');
+
+            if (errorEl) errorEl.classList.add('hidden');
+            if (consentNote) consentNote.classList.add('hidden');
+
+            if (mode === 'register') {
+                isSwitchingAccount = false;
+                if (loginTab) loginTab.className = 'py-1.5 rounded-md text-sm font-medium text-ink-muted hover:text-ink border border-transparent transition-all';
+                if (registerTab) registerTab.className = 'py-1.5 rounded-md text-sm font-medium bg-terracotta-soft text-terracotta border border-terracotta/30 transition-all';
+                if (confirmWrapper) confirmWrapper.classList.remove('hidden');
+                if (vaultWrapper) vaultWrapper.classList.remove('hidden');
+                if (codeWrapper) codeWrapper.classList.add('hidden');
+                if (subtitle) subtitle.textContent = 'Register a new scribe ledger';
+                if (submitBtn) submitBtn.textContent = 'Create Scribe Account';
+                if (passInput) passInput.setAttribute('autocomplete', 'new-password');
+            } else {
+                if (loginTab) loginTab.className = 'py-1.5 rounded-md text-sm font-medium bg-terracotta-soft text-terracotta border border-terracotta/30 transition-all';
+                if (registerTab) registerTab.className = 'py-1.5 rounded-md text-sm font-medium text-ink-muted hover:text-ink border border-transparent transition-all';
+                if (confirmWrapper) confirmWrapper.classList.add('hidden');
+                if (vaultWrapper) vaultWrapper.classList.add('hidden');
+                if (codeWrapper) {
+                    if (isSwitchingAccount) codeWrapper.classList.remove('hidden');
+                    else codeWrapper.classList.add('hidden');
+                }
+                if (subtitle) subtitle.textContent = isSwitchingAccount ? 'Enter their credentials & code to switch desks' : 'Sign the ledger to open your personal desk';
+                if (submitBtn) submitBtn.textContent = 'Unseal Desk';
+                if (passInput) passInput.setAttribute('autocomplete', 'current-password');
+            }
+        }
+
+        function showAuthError(msg) {
+            const errorEl = document.getElementById('auth-error-msg');
+            if (!errorEl) return;
+            errorEl.textContent = msg;
+            errorEl.classList.remove('hidden');
+        }
+
+        function handleAuthSubmit(event) {
+            event.preventDefault();
+            const userInput = document.getElementById('auth-username');
+            const passInput = document.getElementById('auth-password');
+            const confirmInput = document.getElementById('auth-confirm-password');
+            const vaultInput = document.getElementById('auth-vault-password');
+            const codeInput = document.getElementById('auth-access-code');
+            if (!userInput || !passInput) return;
+
+            const username = userInput.value.trim();
+            const password = passInput.value;
+
+            if (username.length < 2) {
+                showAuthError('Username must be at least 2 characters.');
+                return;
+            }
+            if (password.length < 4) {
+                showAuthError('Password must be at least 4 characters.');
+                return;
+            }
+
+            const users = getStoredUsers();
+            const existing = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+
+            if (authMode === 'register') {
+                if (existing) {
+                    showAuthError('That username is already inscribed in the ledger.');
+                    return;
+                }
+                if (confirmInput && password !== confirmInput.value) {
+                    showAuthError('Passwords do not match.');
+                    return;
+                }
+                const vaultPassword = vaultInput ? vaultInput.value : '';
+                if (vaultPassword.length < 4) {
+                    showAuthError('Access Code Tab Password must be at least 4 characters.');
+                    return;
+                }
+                if (vaultPassword === password) {
+                    showAuthError('Access Code Tab Password must be different from your account password.');
+                    return;
+                }
+                const newUser = {
+                    username: username,
+                    password: password,
+                    vaultPassword: vaultPassword,
+                    accessCode: generateAccessCode()
+                };
+                users.push(newUser);
+                saveStoredUsers(users);
+                isSwitchingAccount = false;
+                completeLogin(newUser.username, false);
+                showToast(`Welcome, ${newUser.username}`);
+            } else {
+                if (!existing || existing.password !== password) {
+                    showAuthError('Invalid username or password.');
+                    return;
+                }
+                if (isSwitchingAccount && existing.username.toLowerCase() !== (currentUser || '').toLowerCase()) {
+                    const enteredCode = codeInput ? codeInput.value.trim().toUpperCase() : '';
+                    if (!enteredCode || enteredCode !== (existing.accessCode || '').toUpperCase()) {
+                        showAuthError('Invalid randomized Access Code for this account.');
+                        return;
+                    }
+                }
+                isSwitchingAccount = false;
+                completeLogin(existing.username, true);
+                showToast(`Welcome back, ${existing.username}`);
+            }
+        }
+
+        function completeLogin(username, rotateCode = false) {
+            currentUser = username;
+            if (rotateCode) {
+                rotateUserAccessCode(username);
+            }
+            try {
+                localStorage.setItem(SESSION_STORAGE_KEY, username);
+            } catch (err) {
+                console.warn('Could not persist session:', err);
+            }
+
+            const overlay = document.getElementById('auth-overlay');
+            const sessionBadge = document.getElementById('user-session-badge');
+            const usernameLabel = document.getElementById('current-username-label');
+            const authorInput = document.getElementById('note-author');
+
+            if (overlay) overlay.classList.add('hidden');
+            if (sessionBadge) {
+                sessionBadge.classList.remove('hidden');
+                sessionBadge.classList.add('flex');
+            }
+            if (usernameLabel) usernameLabel.textContent = username;
+            if (authorInput && !authorInput.value) authorInput.value = username;
+
+            loadState();
+            changeQuillFont(selectedFont);
+            switchTab('personal');
+            setTimeout(() => positionQuillAtCaret(false), 60);
+        }
+
+        function openSwitchAccountModal() {
+            const overlay = document.getElementById('auth-overlay');
+            const userInput = document.getElementById('auth-username');
+            const passInput = document.getElementById('auth-password');
+            const confirmInput = document.getElementById('auth-confirm-password');
+            const codeInput = document.getElementById('auth-access-code');
+            const consentNote = document.getElementById('auth-consent-note');
+            const cancelBtn = document.getElementById('auth-cancel-switch-btn');
+
+            isSwitchingAccount = true;
+            setAuthMode('login');
+            if (userInput) userInput.value = '';
+            if (passInput) passInput.value = '';
+            if (confirmInput) confirmInput.value = '';
+            if (codeInput) codeInput.value = '';
+            if (consentNote) consentNote.classList.remove('hidden');
+            if (cancelBtn) cancelBtn.classList.remove('hidden');
+            if (overlay) overlay.classList.remove('hidden');
+            if (userInput) setTimeout(() => userInput.focus(), 40);
+        }
+
+        function closeSwitchAccountModal() {
+            const overlay = document.getElementById('auth-overlay');
+            const consentNote = document.getElementById('auth-consent-note');
+            const cancelBtn = document.getElementById('auth-cancel-switch-btn');
+            const errorEl = document.getElementById('auth-error-msg');
+            const codeWrapper = document.getElementById('auth-code-wrapper');
+
+            isSwitchingAccount = false;
+            if (overlay) overlay.classList.add('hidden');
+            if (consentNote) consentNote.classList.add('hidden');
+            if (cancelBtn) cancelBtn.classList.add('hidden');
+            if (codeWrapper) codeWrapper.classList.add('hidden');
+            if (errorEl) errorEl.classList.add('hidden');
+            focusQuillWriter();
+        }
+
+        function loadState() {
+            try {
+                const savedFont = localStorage.getItem(FONT_STORAGE_KEY);
+                if (savedFont && FONT_CLASSES.includes(savedFont)) {
+                    selectedFont = savedFont;
+                }
+            } catch (err) {
+                console.warn('Could not load font preference:', err);
+            }
+
+            if (!currentUser) {
+                customTabs = [];
+                notes = [];
+                return;
+            }
+
+            try {
+                const savedTabs = localStorage.getItem(getUserTabsKey(currentUser));
+                const parsedTabs = savedTabs ? JSON.parse(savedTabs) : [];
+                customTabs = Array.isArray(parsedTabs) ? parsedTabs : [];
+            } catch (err) {
+                console.warn('Could not load custom tabs:', err);
+                customTabs = [];
+            }
+
+            try {
+                const savedPrivate = localStorage.getItem(getUserNotesKey(currentUser));
+                const privateNotes = savedPrivate ? JSON.parse(savedPrivate) : [];
+                const savedShared = localStorage.getItem(SHARED_STUDENT_NOTES_KEY);
+                const sharedNotes = savedShared ? JSON.parse(savedShared) : [];
+
+                const validPrivate = Array.isArray(privateNotes) ? privateNotes.filter(n => n.tab !== 'student') : [];
+                const validShared = Array.isArray(sharedNotes) ? sharedNotes : [];
+                notes = [...validPrivate, ...validShared];
+            } catch (err) {
+                console.warn('Could not load notes:', err);
+                notes = [];
+            }
+        }
+
+        function saveNotes() {
+            if (!currentUser) return;
+            try {
+                const privateNotes = notes.filter(n => n.tab !== 'student');
+                const sharedNotes = notes.filter(n => n.tab === 'student');
+                localStorage.setItem(getUserNotesKey(currentUser), JSON.stringify(privateNotes));
+                localStorage.setItem(SHARED_STUDENT_NOTES_KEY, JSON.stringify(sharedNotes));
+            } catch (err) {
+                console.warn('Could not save notes:', err);
+            }
+        }
+
+        function saveCustomTabs() {
+            if (!currentUser) return;
+            try {
+                localStorage.setItem(getUserTabsKey(currentUser), JSON.stringify(customTabs));
+            } catch (err) {
+                console.warn('Could not save custom tabs:', err);
+            }
+        }
+
+        function getAllTabs() {
+            return [...DEFAULT_TABS, ...customTabs];
+        }
+
+        function getTabMeta(tabId) {
+            return getAllTabs().find(t => t.id === tabId) || DEFAULT_TABS[0];
+        }
+
+        function renderTabs() {
+            const container = document.getElementById('tabs-container');
+            if (!container) return;
+
+            const allTabs = getAllTabs();
+            container.innerHTML = allTabs.map(tab => {
+                const isActive = tab.id === activeTab;
+                const count = notes.filter(n => n.tab === tab.id).length;
+                const isSage = tab.accent === 'sage';
+
+                const activeClasses = isSage
+                    ? 'bg-sage-soft text-sage border-sage/30 shadow-xs'
+                    : 'bg-terracotta-soft text-terracotta border-terracotta/30 shadow-xs';
+                const inactiveClasses = 'bg-transparent text-ink-muted border-transparent hover:text-ink hover:bg-stone-light/70';
+
+                const deleteBtn = tab.builtIn ? '' : `
+                    <span
+                        onclick="event.stopPropagation(); deleteCustomTab('${tab.id}')"
+                        title="Remove tab"
+                        class="ml-1 px-1 rounded hover:bg-ink/10 text-ink-muted hover:text-ink text-[11px] leading-none"
+                    >×</span>
+                `;
+
+                return `
+                    <button
+                        type="button"
+                        onclick="switchTab('${tab.id}')"
+                        class="px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${isActive ? activeClasses : inactiveClasses}"
+                    >
+                        <span>${escapeHtml(tab.label)}</span>
+                        ${count > 0 ? `<span class="text-[11px] opacity-75">(${count})</span>` : ''}
+                        ${deleteBtn}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function switchTab(tabId) {
+            activeTab = tabId;
+            const meta = getTabMeta(tabId);
+            const isStudent = tabId === 'student';
+
+            const authorWrapper = document.getElementById('author-field-wrapper');
+            const submitBtn = document.getElementById('submit-btn');
+            const cursorLine = document.getElementById('cursor-line');
+
+            if (authorWrapper) {
+                if (isStudent) {
+                    authorWrapper.classList.remove('hidden');
+                    authorWrapper.classList.add('flex');
+                } else {
+                    authorWrapper.classList.add('hidden');
+                    authorWrapper.classList.remove('flex');
+                }
+            }
+
+            if (submitBtn) {
+                if (meta.accent === 'sage') {
+                    submitBtn.classList.remove('bg-terracotta');
+                    submitBtn.classList.add('bg-sage');
+                } else {
+                    submitBtn.classList.remove('bg-sage');
+                    submitBtn.classList.add('bg-terracotta');
+                }
+            }
+
+            if (cursorLine) {
+                if (meta.accent === 'sage') {
+                    cursorLine.classList.remove('bg-terracotta');
+                    cursorLine.classList.add('bg-sage');
+                } else {
+                    cursorLine.classList.remove('bg-sage');
+                    cursorLine.classList.add('bg-terracotta');
+                }
+            }
+
+            renderTabs();
+            renderFeed();
+            focusQuillWriter();
+        }
+
+        function openNewTabModal() {
+            const bar = document.getElementById('new-tab-bar');
+            const input = document.getElementById('new-tab-title-input');
+            if (!bar || !input) return;
+
+            bar.classList.remove('hidden');
+            input.value = '';
+            setTimeout(() => input.focus(), 20);
+        }
+
+        function closeNewTabModal() {
+            const bar = document.getElementById('new-tab-bar');
+            if (bar) bar.classList.add('hidden');
+            focusQuillWriter();
+        }
+
+        function createCustomTab() {
+            const input = document.getElementById('new-tab-title-input');
+            if (!input) return;
+
+            const rawTitle = input.value.trim();
+            if (!rawTitle) {
+                showToast('Enter a title for your new tab');
+                input.focus();
+                return;
+            }
+
+            const newId = 'tab_' + Date.now();
+            const accent = customTabs.length % 2 === 0 ? 'terracotta' : 'sage';
+            customTabs.push({
+                id: newId,
+                label: rawTitle,
+                accent: accent,
+                builtIn: false
+            });
+
+            saveCustomTabs();
+            closeNewTabModal();
+            switchTab(newId);
+            showToast(`Opened "${rawTitle}"`);
+        }
+
+        function deleteCustomTab(tabId) {
+            const tab = getTabMeta(tabId);
+            const modal = document.getElementById('delete-tab-modal');
+            const nameEl = document.getElementById('delete-tab-name');
+            if (!modal || !nameEl) return;
+
+            pendingDeleteTabId = tabId;
+            nameEl.textContent = `"${tab.label}"`;
+            modal.classList.remove('hidden');
+        }
+
+        function closeDeleteTabModal() {
+            const modal = document.getElementById('delete-tab-modal');
+            if (modal) modal.classList.add('hidden');
+            pendingDeleteTabId = null;
+        }
+
+        function confirmDeleteCustomTab() {
+            if (!pendingDeleteTabId) return;
+            const tabId = pendingDeleteTabId;
+            const tab = getTabMeta(tabId);
+            closeDeleteTabModal();
+
+            customTabs = customTabs.filter(t => t.id !== tabId);
+            notes = notes.filter(n => n.tab !== tabId);
+            saveCustomTabs();
+            saveNotes();
+
+            if (activeTab === tabId) {
+                switchTab('personal');
+            } else {
+                renderTabs();
+                renderFeed();
+            }
+            showToast(`Removed "${tab.label}"`);
+        }
+
+        function focusQuillWriter() {
+            const textarea = document.getElementById('note-body');
+            if (textarea) {
+                textarea.focus();
+                positionQuillAtCaret(false);
+            }
+        }
+
+        function positionQuillAtCaret(isWritingStroke) {
+            const desk = document.getElementById('quill-desk');
+            const caret = document.getElementById('nib-caret');
+            const quill = document.getElementById('quill-feather');
+            if (!desk || !caret || !quill) return;
+
+            const deskRect = desk.getBoundingClientRect();
+            const caretRect = caret.getBoundingClientRect();
+            const quillRect = quill.getBoundingClientRect();
+
+            // SVG nib tip is at viewBox (4, 88) inside (80, 96) -> (5%, 91.67%) of rendered box
+            const nibOffsetX = quillRect.width * (4 / 80);
+            const nibOffsetY = quillRect.height * (88 / 96);
+
+            // Place the nib tip right at the bottom-center of the blinking typing cursor
+            const targetX = (caretRect.left - deskRect.left) + (caretRect.width * 0.5);
+            const targetY = (caretRect.bottom - deskRect.top) - 2;
+
+            const x = targetX - nibOffsetX;
+            const y = targetY - nibOffsetY;
+            const tilt = isWritingStroke ? -8 : -2;
+
+            quill.style.transform = `translate(${x}px, ${y}px) rotate(${tilt}deg)`;
+        }
+
+        function changeQuillFont(fontClass) {
+            if (!FONT_CLASSES.includes(fontClass)) return;
+            selectedFont = fontClass;
+
+            const liveContainer = document.getElementById('live-ink-container');
+            const selector = document.getElementById('font-selector');
+            if (liveContainer) {
+                FONT_CLASSES.forEach(cls => liveContainer.classList.remove(cls));
+                liveContainer.classList.add(fontClass);
+            }
+            if (selector && selector.value !== fontClass) {
+                selector.value = fontClass;
+            }
+
+            try {
+                localStorage.setItem(FONT_STORAGE_KEY, fontClass);
+            } catch (err) {
+                console.warn('Could not save font preference:', err);
+            }
+
+            requestAnimationFrame(() => positionQuillAtCaret(false));
+            focusQuillWriter();
+        }
+
+        function getCharDripProfile(ch, idx) {
+            const lower = ch.toLowerCase();
+            // Descenders carry heavier ink downward from their lower loop/tail
+            if ('gjpqy'.includes(lower)) {
+                const lens = ['6.5px', '8px', '7.2px', '8.6px'];
+                return {
+                    len: lens[idx % lens.length],
+                    width: '2.9px',
+                    x: lower === 'g' || lower === 'q' ? '56%' : '46%',
+                    top: '82%'
+                };
+            }
+            // Tall ascenders & heavy verticals form distinct medium-long teardrops
+            if ('bdfhkltABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(ch)) {
+                const lens = ['5.4px', '6.8px', '4.8px', '6.2px', '7.1px'];
+                const xs = ['44%', '52%', '48%', '56%'];
+                return {
+                    len: lens[idx % lens.length],
+                    width: '2.6px',
+                    x: xs[idx % xs.length],
+                    top: '72%'
+                };
+            }
+            // Punctuation & numbers get crisp, delicate ink beads
+            if ('0123456789.,!?;:\'"-'.includes(ch)) {
+                const lens = ['4.2px', '5.5px', '3.6px'];
+                return {
+                    len: lens[idx % lens.length],
+                    width: '2.3px',
+                    x: '50%',
+                    top: '74%'
+                };
+            }
+            // Standard lowercase vowels & curves get varied subtle-to-noticeable droplets
+            const lens = ['3.4px', '5.2px', '2.8px', '4.6px', '5.8px', '3.8px'];
+            const xs = ['46%', '55%', '42%', '58%', '50%'];
+            return {
+                len: lens[idx % lens.length],
+                width: idx % 3 === 0 ? '2.6px' : '2.2px',
+                x: xs[idx % xs.length],
+                top: '70%'
+            };
+        }
+
+        function renderLiveInk(text, animateLastChar) {
+            const stream = document.getElementById('ink-stream');
+            const placeholder = document.getElementById('ink-placeholder');
+            if (!stream || !placeholder) return;
+
+            if (!text) {
+                placeholder.classList.remove('hidden');
+                stream.innerHTML = '';
+                positionQuillAtCaret(false);
+                return;
+            }
+
+            placeholder.classList.add('hidden');
+            const chars = Array.from(text);
+            stream.innerHTML = chars.map((ch, idx) => {
+                if (ch === '\n') return '<br>';
+                const safeChar = ch === ' ' ? '&nbsp;' : escapeHtml(ch);
+                const isLast = animateLastChar && idx === chars.length - 1;
+                const inkTone = idx % 5 === 0 ? 'ink-stroke-rich' : (idx % 3 === 0 ? 'ink-stroke-light' : '');
+                const isSpace = ch === ' ';
+                const drip = isSpace ? null : getCharDripProfile(ch, idx);
+                const dripClass = isSpace ? '' : ' ink-drip';
+                const dripStyle = isSpace ? '' : ` style="--drip-len: ${drip.len}; --drip-width: ${drip.width}; --drip-x: ${drip.x}; --drip-top: ${drip.top};"`;
+                return `<span class="${isLast ? 'ink-char ' : ''}${inkTone}${dripClass}"${dripStyle}>${safeChar}</span>`;
+            }).join('');
+
+            positionQuillAtCaret(animateLastChar);
+        }
+
+        function insertLinePrefix(prefix) {
+            const textarea = document.getElementById('note-body');
+            if (!textarea) return;
+
+            const current = textarea.value;
+            const needsNewline = current.length > 0 && !current.endsWith('\n');
+            textarea.value = current + (needsNewline ? '\n' : '') + prefix;
+            renderLiveInk(textarea.value, true);
+            focusQuillWriter();
+        }
+
+        function handleCreateNote() {
+            const textarea = document.getElementById('note-body');
+            const tagInput = document.getElementById('note-tag');
+            const authorInput = document.getElementById('note-author');
+            if (!textarea) return;
+
+            const body = textarea.value.trim();
+            if (!body) {
+                showToast('Write a few words with the quill first');
+                focusQuillWriter();
+                return;
+            }
+
+            const rawTag = tagInput ? tagInput.value.trim().replace(/^#/, '') : '';
+            const rawAuthor = authorInput ? authorInput.value.trim() : '';
+
+            const noteId = 'note_' + Date.now();
+            const tilt = NOTE_TILTS[notes.length % NOTE_TILTS.length];
+            const tint = PAPER_TINTS[notes.length % PAPER_TINTS.length];
+
+            const newNote = {
+                id: noteId,
+                tab: activeTab,
+                body: body,
+                tag: rawTag,
+                font: selectedFont,
+                author: activeTab === 'student' ? (rawAuthor || currentUser || 'Student') : '',
+                createdAt: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+                tilt: tilt,
+                tint: tint
+            };
+
+            notes.unshift(newNote);
+            lastCreatedNoteId = noteId;
+            saveNotes();
+
+            textarea.value = '';
+            if (tagInput) tagInput.value = '';
+            renderLiveInk('', false);
+            renderTabs();
+            renderFeed();
+            focusQuillWriter();
+        }
+
+        function formatInkyText(text) {
+            const chars = Array.from(text);
+            return chars.map((ch, idx) => {
+                if (ch === ' ') return ' ';
+                const safeChar = escapeHtml(ch);
+                const inkTone = idx % 5 === 0 ? ' ink-stroke-rich' : (idx % 3 === 0 ? ' ink-stroke-light' : '');
+                const drip = getCharDripProfile(ch, idx);
+                return `<span class="ink-drip${inkTone}" style="--drip-len: ${drip.len}; --drip-width: ${drip.width}; --drip-x: ${drip.x}; --drip-top: ${drip.top};">${safeChar}</span>`;
+            }).join('');
+        }
+        function parseNoteLines(body, noteId, isSage, fontClass) {
+            const activeFont = FONT_CLASSES.includes(fontClass) ? fontClass : 'font-style-quill';
+            const lines = body.split('\n');
+            return lines.map((line, lineIdx) => {
+                const trimmed = line.trim();
+
+                if (/^\[([ xX])\]\s+/.test(trimmed)) {
+                    const checked = /^\[[xX]\]/.test(trimmed);
+                    const text = trimmed.replace(/^\[([ xX])\]\s+/, '');
+                    const checkboxTone = isSage ? 'student' : 'personal';
+                    return `
+                        <label class="flex items-start gap-2.5 cursor-pointer group py-0.5">
+                            <input
+                                type="checkbox"
+                                ${checked ? 'checked' : ''}
+                                onchange="toggleTodo('${noteId}', ${lineIdx})"
+                                class="editorial-checkbox ${checkboxTone} mt-1"
+                            >
+                            <span class="${activeFont} text-lg sm:text-[20px] leading-snug fountain-ink ${checked ? 'line-through opacity-55' : ''}">
+                                ${formatInkyText(text)}
+                            </span>
+                        </label>
+                    `;
+                }
+
+                if (/^[-*•]\s+/.test(trimmed)) {
+                    const text = trimmed.replace(/^[-*•]\s+/, '');
+                    const bulletColor = isSage ? 'text-sage' : 'text-terracotta';
+                    return `
+                        <div class="flex items-start gap-2 py-0.5">
+                            <span class="${bulletColor} font-bold select-none mt-0.5">•</span>
+                            <span class="${activeFont} text-lg sm:text-[20px] leading-snug fountain-ink">${formatInkyText(text)}</span>
+                        </div>
+                    `;
+                }
+
+                if (!trimmed) {
+                    return '<div class="h-2"></div>';
+                }
+
+                return `<p class="${activeFont} text-lg sm:text-[21px] font-medium leading-relaxed fountain-ink">${formatInkyText(line)}</p>`;
+            }).join('');
+        }
+
+        function toggleTodo(noteId, lineIdx) {
+            const note = notes.find(n => n.id === noteId);
+            if (!note) return;
+
+            const lines = note.body.split('\n');
+            if (lines[lineIdx] !== undefined) {
+                lines[lineIdx] = lines[lineIdx].replace(/^(\s*)\[([ xX])\]/, (_, space, state) => {
+                    return `${space}[${state === ' ' ? 'x' : ' '}]`;
+                });
+                note.body = lines.join('\n');
+                saveNotes();
+                renderFeed();
+            }
+        }
+
+        function deleteNote(noteId) {
+            notes = notes.filter(n => n.id !== noteId);
+            saveNotes();
+            renderTabs();
+            renderFeed();
+        }
+
+        function copyNoteText(noteId) {
+            const note = notes.find(n => n.id === noteId);
+            if (!note) return;
+
+            const temp = document.createElement('textarea');
+            temp.value = note.body;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('Copied ink note');
+            } catch (err) {
+                showToast('Could not copy note');
+            }
+            document.body.removeChild(temp);
+        }
+
+        function clearBoard() {
+            const tabMeta = getTabMeta(activeTab);
+            notes = notes.filter(n => n.tab !== activeTab);
+            saveNotes();
+            renderTabs();
+            renderFeed();
+            showToast(`Cleared ${tabMeta.label}`);
+        }
+
+        function renderFeed() {
+            const feed = document.getElementById('notes-feed');
+            const toolbar = document.getElementById('board-toolbar');
+            const searchInput = document.getElementById('search-input');
+            if (!feed) return;
+
+            const tabNotes = notes.filter(n => n.tab === activeTab);
+
+            if (toolbar) {
+                if (tabNotes.length > 0) {
+                    toolbar.classList.remove('hidden');
+                    toolbar.classList.add('flex');
+                } else {
+                    toolbar.classList.add('hidden');
+                    toolbar.classList.remove('flex');
+                }
+            }
+
+            const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            const visibleNotes = query
+                ? tabNotes.filter(n =>
+                    n.body.toLowerCase().includes(query) ||
+                    (n.tag && n.tag.toLowerCase().includes(query)) ||
+                    (n.author && n.author.toLowerCase().includes(query))
+                )
+                : tabNotes;
+
+            const tabMeta = getTabMeta(activeTab);
+            const isSage = tabMeta.accent === 'sage';
+
+            feed.innerHTML = visibleNotes.map(note => {
+                const isNew = note.id === lastCreatedNoteId;
+                const pinClass = isSage ? 'pushpin-sage' : 'pushpin-terracotta';
+                const tagClass = isSage
+                    ? 'bg-sage-soft text-sage border-sage/20'
+                    : 'bg-terracotta-soft text-terracotta border-terracotta/20';
+
+                return `
+                    <article
+                        style="--note-tilt: ${note.tilt || 0}deg;"
+                        class="sticky-note ${isNew ? 'is-new' : ''} relative ${note.tint || 'bg-card'} border border-stone rounded-md pt-7 pb-5 px-5 shadow-sticky hover:shadow-sticky-hover group"
+                    >
+                        <!-- Antique Wax-Seal Pushpin Holding Note in Place -->
+                        <div class="pushpin ${pinClass}" aria-hidden="true"></div>
+
+                        <!-- Subtle Inner Manuscript Border -->
+                        <div class="pointer-events-none absolute inset-1.5 border border-stone/45 rounded-xs"></div>
+
+                        <!-- Note Content in Fountain-Pen Ink -->
+                        <div class="relative space-y-1.5 break-words">
+                            ${parseNoteLines(note.body, note.id, isSage, note.font)}
+                        </div>
+
+                        <!-- Footer Metadata & Hover Actions -->
+                        <div class="relative mt-4 pt-3 border-t border-stone/70 flex items-center justify-between gap-2 text-xs text-ink-muted">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                ${note.tag ? `<span class="px-2 py-0.5 rounded-xs border italic font-medium ${tagClass}">#${escapeHtml(note.tag)}</span>` : ''}
+                                ${note.author ? `<span class="italic text-ink/85">penned by ${escapeHtml(note.author)}</span>` : ''}
+                                <span class="italic">${escapeHtml(note.createdAt || '')}</span>
+                            </div>
+
+                            <div class="flex items-center gap-1 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                                <button
+                                    type="button"
+                                    onclick="copyNoteText('${note.id}')"
+                                    title="Copy text"
+                                    class="px-2 py-0.5 rounded-xs hover:bg-stone-light text-ink-muted hover:text-ink transition-colors"
+                                >
+                                    Copy
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="deleteNote('${note.id}')"
+                                    title="Unpin note"
+                                    class="px-2 py-0.5 rounded-xs hover:bg-terracotta-soft text-ink-muted hover:text-terracotta transition-colors"
+                                >
+                                    Unpin
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lastCreatedNoteId = null;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = 'bg-ink text-card text-xs font-medium px-3.5 py-2 rounded-xl shadow-md transition-opacity duration-300';
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2200);
+        }
+
+        function setupQuillEvents() {
+            const textarea = document.getElementById('note-body');
+            const newTabInput = document.getElementById('new-tab-title-input');
+            const cursorLine = document.getElementById('cursor-line');
+
+            if (textarea) {
+                textarea.addEventListener('focus', () => {
+                    if (cursorLine) cursorLine.classList.remove('opacity-0');
+                });
+
+                textarea.addEventListener('blur', () => {
+                    if (cursorLine) cursorLine.classList.add('opacity-0');
+                });
+
+                textarea.addEventListener('input', () => {
+                    renderLiveInk(textarea.value, true);
+                });
+
+                textarea.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        handleCreateNote();
+                    }
+                });
+            }
+
+            if (newTabInput) {
+                newTabInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        createCustomTab();
+                    } else if (e.key === 'Escape') {
+                        closeNewTabModal();
+                    }
+                });
+            }
+
+            window.addEventListener('resize', () => positionQuillAtCaret(false));
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupQuillEvents();
+            let savedSessionUser = null;
+            try {
+                savedSessionUser = localStorage.getItem(SESSION_STORAGE_KEY);
+            } catch (err) {
+                savedSessionUser = null;
+            }
+
+            if (savedSessionUser) {
+                completeLogin(savedSessionUser);
+            } else {
+                setAuthMode('login');
+                renderTabs();
+                renderFeed();
+                const userInput = document.getElementById('auth-username');
+                if (userInput) setTimeout(() => userInput.focus(), 50);
+            }
+        });
+    </script>
+</body>
+</html>
